@@ -18,7 +18,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="KnowledgeWave" className={cn("flex items-center gap-2.5 text-primary", className)}>
+    <Link href="/" className={cn("flex items-center gap-2.5 text-primary", className)}>
       <LogoMark className="h-8 w-auto" />
       <span dir="ltr" className="font-latin text-[0.95rem] font-extrabold leading-[1.05] tracking-wide uppercase" style={{ fontFamily: "var(--font-latin), sans-serif" }}>
         Knowledge

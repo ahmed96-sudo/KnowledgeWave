@@ -24,6 +24,9 @@
   --destructive: #d92d3a;
   --success: #148a5b;
   --warning: #c98a05;
+  --warning-foreground: #2b1d00; /* text on a solid warning fill */
+  --warning-ink: #7a5000; /* warning-coloured text on a light tint */
+  --success-ink: #0b6341;
   --border: #e2e8f0;
   --input: #d6dee8;
   --ring: #3b82c4;
@@ -49,6 +52,9 @@
   --destructive: #f0606b;
   --success: #3cc38a;
   --warning: #e2ad3b;
+  --warning-foreground: #1c1300;
+  --warning-ink: #e2ad3b;
+  --success-ink: #3cc38a;
   --border: #1c2c40;
   --input: #243750;
   --ring: #5ea7ec;
@@ -74,6 +80,9 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-ink: var(--warning-ink);
+  --color-success-ink: var(--success-ink);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

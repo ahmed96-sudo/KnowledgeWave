@@ -191,7 +191,7 @@ export function Catalog() {
             <CourseGrid courses={data?.items} className="lg:grid-cols-2 xl:grid-cols-3" />
           ) : (
             <div className="space-y-4">
-              {data?.items.map((c) => <CourseCard key={c.id} course={c} className="sm:flex-row sm:[&>div:first-child]:w-64 sm:[&>div:first-child]:shrink-0" />)}
+              {data?.items.map((c) => <CourseCard key={c.id} course={c} heading="h2" className="sm:flex-row sm:[&>div:first-child]:w-64 sm:[&>div:first-child]:shrink-0" />)}
             </div>
           )}
         </div>

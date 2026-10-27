@@ -12,6 +12,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MiniCart } from "./mini-cart";
 import { UserMenu } from "./user-menu";
+import { NotificationBell } from "./notification-bell";
 import { cn } from "@/lib/utils";
 
 export const navLinks = [
@@ -45,6 +46,7 @@ export function Header() {
 
         <div className="ms-auto flex items-center gap-0.5 md:ms-0">
           <div className="hidden items-center sm:flex"><LocaleSwitcher /><ThemeToggle /></div>
+          <NotificationBell />
           <MiniCart />
           <div className="ms-1 hidden lg:block"><UserMenu /></div>
 

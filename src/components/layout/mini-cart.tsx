@@ -3,18 +3,18 @@
 import { ShoppingCart, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { formatPrice, pick } from "@/lib/format";
 import { useCart } from "@/stores/cart";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 
 export function MiniCart() {
   const t = useTranslations("cart");
   const locale = useLocale();
+  const router = useRouter();
   const { slugs, remove } = useCart();
   const { data, isLoading } = useQuery({ queryKey: ["cart", slugs], queryFn: () => api.getCoursesBySlugs(slugs), enabled: slugs.length > 0 });
   const total = (data ?? []).reduce((sum, c) => sum + c.price, 0);
@@ -52,8 +52,8 @@ export function MiniCart() {
               <span>{t("total")}</span>
               <span>{formatPrice(total, locale) ?? t("free")}</span>
             </div>
-            {/* Checkout is built in phase 3. */}
-            <Button className="h-11 w-full" onClick={() => toast.info(t("checkoutSoon"))}>{t("checkout")}</Button>
+            <SheetClose render={<Button className="h-11 w-full" onClick={() => router.push("/checkout")} />}>{t("checkout")}</SheetClose>
+            <SheetClose render={<Button variant="outline" className="h-11 w-full" onClick={() => router.push("/cart")} />}>{t("viewCart")}</SheetClose>
           </div>
         )}
       </SheetContent>

@@ -26,7 +26,7 @@ export function Pricing() {
       <div className="flex items-center justify-center gap-3">
         <Label htmlFor="billing" className="text-base">{t("monthly")}</Label>
         <Switch id="billing" checked={yearly} onCheckedChange={setYearly} />
-        <Label htmlFor="billing" className="text-base">{t("yearly")} <span className="ms-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-bold text-success">{t("save")}</span></Label>
+        <Label htmlFor="billing" className="text-base">{t("yearly")} <span className="ms-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-bold text-success-ink">{t("save")}</span></Label>
       </div>
       <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
         {plans.map((p) => {
@@ -44,7 +44,7 @@ export function Pricing() {
                 {price > 0 && <span className="text-sm text-muted-foreground">{t("perMonth")}</span>}
               </p>
               <ul className="flex-1 space-y-3 text-sm">
-                {features.map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-success" />{f}</li>)}
+                {features.map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-success-ink" />{f}</li>)}
               </ul>
               <Link href="/register" className={buttonVariants({ variant: p.popular ? "default" : "outline", size: "lg", className: "h-11 rounded-full" })}>{t(`plans.${p.key}.cta`)}</Link>
             </div>

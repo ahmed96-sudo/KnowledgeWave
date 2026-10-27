@@ -40,9 +40,9 @@ export function Features() {
               <p className="text-xs font-medium text-muted-foreground">{t("game.level")}</p>
               <p className="text-2xl font-extrabold" dir="ltr">7</p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1.5 text-sm font-bold text-warning"><Flame className="size-4" /> {t("game.streak")}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1.5 text-sm font-bold text-warning-ink"><Flame className="size-4" /> {t("game.streak")}</span>
           </div>
-          <Progress value={72}>
+          <Progress value={72} aria-label={t("game.xp")}>
             <div className="flex w-full justify-between text-xs text-muted-foreground"><span>{t("game.xp")}</span><span dir="ltr">720 / 1000 XP</span></div>
           </Progress>
           <div className="grid grid-cols-3 gap-3 pt-1">

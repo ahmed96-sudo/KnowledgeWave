@@ -14,6 +14,7 @@ import { pick } from "@/lib/format";
 import { useSession } from "@/stores/session";
 import { usePrefs } from "@/stores/prefs";
 import { useUi } from "@/stores/ui";
+import { markSignOut } from "@/lib/auth/signout-flag";
 
 /** Global Ctrl/⌘+K palette: pages, actions and live course search in one place. */
 export function CommandPalette() {
@@ -27,6 +28,8 @@ export function CommandPalette() {
   const { recentSearches, addSearch } = usePrefs();
   const { paletteOpen: open, setPaletteOpen: setOpen } = useUi();
   const [q, setQ] = useState("");
+  // Highlighted item. `null` means "the first one", so it resets whenever the query changes.
+  const [picked, setPicked] = useState<string | null>(null);
   const debounced = useDebouncedValue(q, 200);
   const { data } = useSearch(debounced);
 
@@ -41,7 +44,7 @@ export function CommandPalette() {
     return () => document.removeEventListener("keydown", onKey);
   }, [setOpen]);
 
-  const run = (fn: () => void) => { setOpen(false); setQ(""); fn(); };
+  const run = (fn: () => void) => { setOpen(false); setQ(""); setPicked(null); fn(); };
   const go = (href: string) => run(() => router.push(href));
 
   const pages = useMemo(() => [
@@ -59,11 +62,15 @@ export function CommandPalette() {
   const nq = normalize(q);
   const filteredPages = nq ? pages.filter((p) => normalize(p.label).includes(nq)) : pages;
   const hasResults = !!data && (data.courses.length + data.categories.length + data.instructors.length) > 0;
+  const firstValue = q.trim() && hasResults
+    ? data.courses[0] ? `course-${data.courses[0].id}` : data.categories[0] ? `cat-${data.categories[0].slug}` : `ins-${data.instructors[0].id}`
+    : !q.trim() && recentSearches[0] ? `recent-${recentSearches[0]}`
+    : filteredPages[0] ? `page-${filteredPages[0].href}` : "action-theme";
 
   return (
-    <CommandDialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setQ(""); }} title={t("title")} description={t("description")} className="sm:max-w-xl">
-      <Command shouldFilter={false}>
-        <CommandInput value={q} onValueChange={setQ} placeholder={t("placeholder")} />
+    <CommandDialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setQ(""); setPicked(null); } }} title={t("title")} description={t("description")} className="sm:max-w-xl">
+      <Command shouldFilter={false} value={picked ?? firstValue} onValueChange={setPicked}>
+        <CommandInput value={q} onValueChange={(v) => { setQ(v); setPicked(null); }} placeholder={t("placeholder")} />
         <CommandList className="max-h-96">
           <CommandEmpty>{t("empty")}</CommandEmpty>
 
@@ -129,7 +136,7 @@ export function CommandPalette() {
                 <Languages /> {t("switchLanguage")}
               </CommandItem>
               {user && (
-                <CommandItem value="action-logout" onSelect={() => run(() => { signOut(); toast.success(nav("signedOut")); router.push("/"); })}>
+                <CommandItem value="action-logout" onSelect={() => run(() => { markSignOut(); router.push("/"); signOut(); toast.success(nav("signedOut")); })}>
                   <LogOut /> {nav("logout")}
                 </CommandItem>
               )}

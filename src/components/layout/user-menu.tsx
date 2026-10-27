@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/stores/session";
+import { markSignOut } from "@/lib/auth/signout-flag";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuGroup } from "@/components/ui/dropdown-menu";
@@ -27,8 +28,10 @@ export function UserMenu({ stacked = false }: { stacked?: boolean }) {
   const initials = user.name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" className="h-10 gap-2 rounded-full px-1.5" aria-label={t("account")} />}>
-        <Avatar className="size-8"><AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">{initials}</AvatarFallback></Avatar>
+      <DropdownMenuTrigger render={<Button variant="ghost" className="h-10 gap-2 rounded-full px-1.5" />}>
+        {/* The initials are decorative; the accessible name is the real text below (an aria-label that omits visible text fails WCAG 2.5.3). */}
+        <Avatar className="size-8" aria-hidden><AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">{initials}</AvatarFallback></Avatar>
+        <span className="sr-only">{user.name}, {t("account")}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
@@ -39,7 +42,7 @@ export function UserMenu({ stacked = false }: { stacked?: boolean }) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push("/dashboard")}><LayoutDashboard /> {t("dashboard")}</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => { signOut(); toast.success(t("signedOut")); router.push("/"); }}><LogOut /> {t("logout")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => { markSignOut(); router.push("/"); signOut(); toast.success(t("signedOut")); }}><LogOut /> {t("logout")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

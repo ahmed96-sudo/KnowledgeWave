@@ -1,7 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
-import { SESSION_COOKIE, resolveAuthRedirect, type Role } from "@/lib/auth/routes";
+import { ACTOR_COOKIE, SESSION_COOKIE, resolveAuthRedirect, type Role } from "@/lib/auth/routes";
 
 const intl = createMiddleware(routing);
 const ROLES: Role[] = ["student", "instructor", "admin"];
@@ -11,7 +11,8 @@ export default function proxy(request: NextRequest) {
 
   const cookie = request.cookies.get(SESSION_COOKIE)?.value as Role | undefined;
   const role = cookie && ROLES.includes(cookie) ? cookie : null;
-  const target = resolveAuthRedirect(request.nextUrl.pathname, role);
+  const actorIsAdmin = request.cookies.get(ACTOR_COOKIE)?.value === "admin";
+  const target = resolveAuthRedirect(request.nextUrl.pathname, role, actorIsAdmin);
 
   if (target) {
     // Keep the user's current locale when redirecting.

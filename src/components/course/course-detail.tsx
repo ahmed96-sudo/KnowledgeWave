@@ -10,11 +10,14 @@ import type { Course, Lesson } from "@/lib/schemas";
 import { formatDate, formatNumber, formatPrice, pick } from "@/lib/format";
 import { lessonCount, totalMinutes } from "@/lib/catalog";
 import { useCart } from "@/stores/cart";
+import { useUserData } from "@/lib/api/student-hooks";
+import { isEnrolled } from "@/lib/learning/progress";
+import { WishlistButton } from "@/components/shared/wishlist-button";
 import { usePrefs } from "@/stores/prefs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VideoSourceView } from "@/components/player/video-source-view";
 import { CourseGrid } from "./course-grid";
@@ -27,6 +30,8 @@ function EnrollCard({ course, className }: { course: Course; className?: string 
   const t = useTranslations("course");
   const locale = useLocale();
   const { slugs, add } = useCart();
+  const { data: userData } = useUserData();
+  const enrolled = !!userData && isEnrolled(userData, course.slug);
   const inCart = slugs.includes(course.slug);
   const price = formatPrice(course.price, locale);
   const was = course.originalPrice ? formatPrice(course.originalPrice, locale) : null;
@@ -44,11 +49,18 @@ function EnrollCard({ course, className }: { course: Course; className?: string 
       <div className="flex items-baseline gap-3">
         <span className="text-3xl font-extrabold text-primary">{price ?? t("free")}</span>
         {was && <span className="text-muted-foreground line-through">{was}</span>}
-        {off > 0 && <Badge className="bg-success/15 text-success">{t("off", { percent: formatNumber(off, locale) })}</Badge>}
+        {off > 0 && <Badge className="bg-success/15 text-success-ink">{t("off", { percent: formatNumber(off, locale) })}</Badge>}
       </div>
-      <Button size="lg" className="mt-4 h-12 w-full rounded-full text-base" onClick={onAdd} disabled={inCart}>
-        {inCart ? <><Check /> {t("inCart")}</> : <><ShoppingCart /> {price ? t("addToCart") : t("enrollFree")}</>}
-      </Button>
+      <div className="mt-4 flex items-center gap-2">
+        {enrolled ? (
+          <Link href={`/learn/${course.slug}`} className={buttonVariants({ size: "lg", className: "h-12 flex-1 rounded-full text-base" })}><PlayCircle /> {t("continueLearning")}</Link>
+        ) : (
+          <Button size="lg" className="h-12 flex-1 rounded-full text-base" onClick={onAdd} disabled={inCart}>
+            {inCart ? <><Check /> {t("inCart")}</> : <><ShoppingCart /> {price ? t("addToCart") : t("enrollFree")}</>}
+          </Button>
+        )}
+        <WishlistButton slug={course.slug} className="size-12 border bg-card" />
+      </div>
       <ul className="mt-5 space-y-2.5 text-sm text-muted-foreground">
         <li className="flex items-center gap-2.5"><Video className="size-4 text-primary" /> {t("includes.hours", { count: hours })}</li>
         <li className="flex items-center gap-2.5"><InfinityIcon className="size-4 text-primary" /> {t("includes.lifetime")}</li>
@@ -61,7 +73,7 @@ function EnrollCard({ course, className }: { course: Course; className?: string 
 
 function DetailSkeleton() {
   return (
-    <div className="container-page space-y-6 py-12" aria-busy>
+    <div className="container-page min-h-dvh space-y-6 py-12" aria-busy>
       <Skeleton className="h-5 w-64" />
       <Skeleton className="h-12 w-3/4" />
       <Skeleton className="h-6 w-1/2" />
@@ -81,6 +93,8 @@ export function CourseDetail({ slug }: { slug: string }) {
   const { data: categories } = useCategories();
   const { data: reviews } = useReviews(course?.id);
   const { data: related } = useRelated(slug);
+  const { data: me } = useUserData();
+  const myReview = me?.reviews[slug];
   const viewCategory = usePrefs((s) => s.viewCategory);
   const [preview, setPreview] = useState<Lesson | null>(null);
 
@@ -113,8 +127,10 @@ export function CourseDetail({ slug }: { slug: string }) {
           <h1 className="max-w-4xl text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{title}</h1>
           <p className="max-w-3xl text-pretty text-muted-foreground sm:text-lg">{pick(course.subtitle, locale)}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            {course.bestseller && <Badge className="bg-warning text-white">{t("bestseller")}</Badge>}
-            <span className="inline-flex items-center gap-1.5"><span className="font-bold">{formatNumber(course.rating, locale)}</span><RatingStars value={course.rating} /><span className="text-muted-foreground">({formatNumber(course.ratingCount, locale)})</span></span>
+            {course.bestseller && <Badge className="bg-warning text-warning-foreground">{t("bestseller")}</Badge>}
+            {course.ratingCount > 0
+              ? <span className="inline-flex items-center gap-1.5"><span className="font-bold">{formatNumber(course.rating, locale)}</span><RatingStars value={course.rating} /><span className="text-muted-foreground">({formatNumber(course.ratingCount, locale)})</span></span>
+              : <Badge className="bg-success/15 text-success-ink">{t("new")}</Badge>}
             <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Users className="size-4" />{t("students", { count: formatNumber(course.students, locale) })}</span>
             <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Globe className="size-4" />{t(`languages.${course.language}`)}</span>
             <span className="text-muted-foreground">{t("updated", { date: formatDate(course.updatedAt, locale) })}</span>
@@ -138,7 +154,7 @@ export function CourseDetail({ slug }: { slug: string }) {
             <h2 id="learn" className="text-xl font-bold">{t("whatYoullLearn")}</h2>
             <ul className="grid gap-3 sm:grid-cols-2">
               {course.outcomes.map((o) => (
-                <li key={o.en} className="flex gap-2.5 text-sm"><Check className="mt-0.5 size-4 shrink-0 text-success" />{pick(o, locale)}</li>
+                <li key={o.en} className="flex gap-2.5 text-sm"><Check className="mt-0.5 size-4 shrink-0 text-success-ink" />{pick(o, locale)}</li>
               ))}
             </ul>
           </section>
@@ -212,7 +228,14 @@ export function CourseDetail({ slug }: { slug: string }) {
               <p className="text-sm text-muted-foreground">{t("basedOn", { count: formatNumber(course.ratingCount, locale) })}</p>
             </div>
             <ul className="grid gap-4 sm:grid-cols-2">
-              {!reviews && [0, 1].map((i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
+              {!reviews && [0, 1].map((i) => <li key={i} aria-hidden><Skeleton className="h-32 rounded-2xl" /></li>)}
+              {myReview && (
+                <li className="space-y-2 rounded-2xl border border-primary/30 bg-brand-soft/60 p-5">
+                  <div className="flex items-center justify-between"><span className="font-semibold">{t("yourReview")}</span><span className="text-xs text-muted-foreground">{formatDate(myReview.date, locale)}</span></div>
+                  <RatingStars value={myReview.rating} className="size-3.5" />
+                  {myReview.comment && <p className="text-sm text-muted-foreground">{myReview.comment}</p>}
+                </li>
+              )}
               {reviews?.map((r) => (
                 <li key={r.id} className="space-y-2 rounded-2xl border bg-card p-5">
                   <div className="flex items-center justify-between">

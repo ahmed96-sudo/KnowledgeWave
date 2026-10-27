@@ -6,6 +6,8 @@ export const UserSchema = z.object({
   name: z.string().min(1),
   email: z.email(),
   role: RoleSchema,
+  /** Links an instructor account to its public instructor profile. */
+  instructorId: z.string().optional(),
 });
 export type User = z.infer<typeof UserSchema>;
 
@@ -32,3 +34,12 @@ export const ContactSchema = z.object({
   message: z.string().min(10, { message: "messageShort" }),
 });
 export type ContactInput = z.infer<typeof ContactSchema>;
+
+/** Mock account registry entry (the password is stored in clear text because it is a demo). */
+export const AccountSchema = UserSchema.extend({
+  password: z.string(),
+  createdAt: z.string(),
+  bannedAt: z.string().optional(),
+  deletedAt: z.string().optional(),
+});
+export type Account = z.infer<typeof AccountSchema>;

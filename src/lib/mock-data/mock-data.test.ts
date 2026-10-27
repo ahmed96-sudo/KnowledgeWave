@@ -41,6 +41,10 @@ describe("mock data", () => {
     });
   });
 
+  it("instructor profiles report the right number of courses", () => {
+    instructors.forEach((i) => expect(i.courses, i.id).toBe(courses.filter((c) => c.instructorId === i.id).length));
+  });
+
   it("covers both languages in the catalog", () => {
     expect(courses.some((c) => c.language === "ar")).toBe(true);
     expect(courses.some((c) => c.language === "en")).toBe(true);

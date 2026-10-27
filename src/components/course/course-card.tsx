@@ -5,12 +5,14 @@ import type { Course } from "@/lib/schemas";
 import { formatNumber, formatPrice, pick } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WishlistButton } from "@/components/shared/wishlist-button";
 import { totalMinutes } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type Meta = { instructor?: string; category?: string };
 
-export function CourseCard({ course, meta, className }: { course: Course; meta?: Meta; className?: string }) {
+/** `heading` should follow the page outline: h3 under a section title, h2 when the grid sits directly under the page h1. */
+export function CourseCard({ course, meta, className, heading: Heading = "h3" }: { course: Course; meta?: Meta; className?: string; heading?: "h2" | "h3" }) {
   const t = useTranslations("course");
   const locale = useLocale();
   const price = formatPrice(course.price, locale);
@@ -22,18 +24,21 @@ export function CourseCard({ course, meta, className }: { course: Course; meta?:
       <div className="relative aspect-video overflow-hidden bg-muted p-2 pb-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={course.thumbnail} alt="" loading="lazy" className="size-full rounded-2xl object-cover transition duration-500 group-hover:scale-[1.03]" />
-        {course.bestseller && <Badge className="absolute start-4 top-4 bg-warning text-white">{t("bestseller")}</Badge>}
+        {course.bestseller && <Badge className="absolute start-4 top-4 bg-warning text-warning-foreground">{t("bestseller")}</Badge>}
+        <WishlistButton slug={course.slug} className="absolute end-4 top-4" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         {meta?.category && <Badge variant="secondary" className="w-fit rounded-md bg-brand-soft text-primary">{meta.category}</Badge>}
-        <h3 className="line-clamp-2 min-h-[3rem] text-base font-bold leading-snug">
+        <Heading className="line-clamp-2 min-h-[3rem] text-base font-bold leading-snug">
           <Link href={`/courses/${course.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-3xl after:focus-visible:ring-3 after:focus-visible:ring-ring/50">
             {pick(course.title, locale)}
           </Link>
-        </h3>
+        </Heading>
         {meta?.instructor && <p className="text-sm text-muted-foreground">{meta.instructor}</p>}
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><Star className="size-4 fill-warning text-warning" /><span className="font-semibold text-foreground">{formatNumber(course.rating, locale)}</span></span>
+          {course.ratingCount > 0
+            ? <span className="inline-flex items-center gap-1"><Star className="size-4 fill-warning text-warning" /><span className="font-semibold text-foreground">{formatNumber(course.rating, locale)}</span></span>
+            : <span className="rounded-md bg-success/15 px-1.5 py-0.5 text-xs font-bold text-success-ink">{t("new")}</span>}
           <span className="inline-flex items-center gap-1"><Users className="size-4" />{formatNumber(course.students, locale, true)}</span>
           <span className="inline-flex items-center gap-1"><Clock className="size-4" />{t("hoursShort", { count: hours })}</span>
         </div>

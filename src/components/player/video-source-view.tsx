@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { getVideoBlob } from "@/lib/storage/video-store";
 import type { VideoSource } from "@/lib/schemas";
 
 /**
@@ -13,9 +14,7 @@ export function VideoSourceView({ source, poster, title }: { source: VideoSource
   const t = useTranslations("player");
   const [playing, setPlaying] = useState(false);
 
-  if (source.type !== "youtube") {
-    return <div className="grid aspect-video place-items-center rounded-2xl bg-muted text-sm text-muted-foreground">{t("unavailable")}</div>;
-  }
+  if (source.type === "upload") return <UploadedPreview assetId={source.assetId} />;
 
   const params = new URLSearchParams({ autoplay: "1", rel: "0", modestbranding: "1", playsinline: "1" });
   if (source.start) params.set("start", String(source.start));
@@ -42,4 +41,19 @@ export function VideoSourceView({ source, poster, title }: { source: VideoSource
       )}
     </div>
   );
+}
+
+/** Plain player for an uploaded preview lesson (the full player with progress tracking is in the lesson page). */
+function UploadedPreview({ assetId }: { assetId: string }) {
+  const t = useTranslations("player");
+  const [url, setUrl] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let objectUrl: string | undefined;
+    let cancelled = false;
+    getVideoBlob(assetId).then((blob) => { if (cancelled) return; if (!blob) return setUrl(null); objectUrl = URL.createObjectURL(blob); setUrl(objectUrl); }).catch(() => !cancelled && setUrl(null));
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [assetId]);
+  if (url === null) return <div className="grid aspect-video place-items-center rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">{t("missingBody")}</div>;
+  if (url === undefined) return <div className="aspect-video animate-pulse rounded-2xl bg-muted" />;
+  return <video src={url} controls playsInline className="aspect-video w-full rounded-2xl bg-black" />;
 }

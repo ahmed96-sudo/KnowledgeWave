@@ -6,9 +6,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, isRtl } from "@/i18n/routing";
 import { Providers } from "@/components/providers/providers";
 import { ThemeScript } from "@/components/providers/theme-script";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
 import { CommandPalette } from "@/components/layout/command-palette";
+import { ActingBanner } from "@/components/admin/acting-banner";
 import "../globals.css";
 
 const latin = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
@@ -39,7 +38,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const dir = isRtl(locale) ? "rtl" : "ltr";
-  const t = await getTranslations("common");
 
   return (
     <html lang={locale} dir={dir} data-scroll-behavior="smooth" suppressHydrationWarning className={`${latin.variable} ${arabic.variable}`}>
@@ -48,15 +46,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <ThemeScript />
         <NextIntlClientProvider>
           <Providers dir={dir}>
-            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
-              {t("skipToContent")}
-            </a>
-            <Header />
-            <main id="main" className="flex-1">
-              {children}
-            </main>
-            <Footer />
+            {children}
             <CommandPalette />
+            <ActingBanner />
           </Providers>
         </NextIntlClientProvider>
       </body>
