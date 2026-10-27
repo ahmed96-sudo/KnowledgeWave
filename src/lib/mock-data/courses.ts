@@ -204,5 +204,6 @@ export const courses: Course[] = defs.map((d, idx) => {
     featured: d.flag === "featured" || d.flag === "both",
     bestseller: d.flag === "bestseller" || d.flag === "both",
     sections: buildSections(d),
+    status: "published" as const,
   };
 });

@@ -1,0 +1,78 @@
+# 11 · Testing
+
+Two layers that complement each other:
+
+| Layer | Tool | Question it answers | Speed |
+| --- | --- | --- | --- |
+| Logic | Vitest (jsdom) | "Is this rule or function correct?" | ~1 second for everything |
+| Behaviour | Playwright (real browser) + axe-core | "Does the whole app work for a user?" | a few minutes |
+
+Commands:
+
+```bash
+npm run typecheck     # tsc --noEmit
+npm run lint          # eslint
+npm test              # Vitest, 13 files / 138 tests
+npm run e2e           # Playwright, builds the app, serves it on :3200, runs 95 tests
+npm run e2e:ui        # Playwright's interactive UI
+npm run e2e:report    # open the last HTML report
+```
+
+## Unit tests (Vitest)
+
+Config: `vitest.config.mts` (jsdom, globals, `vitest.setup.ts`). Tests sit beside the code they test (`*.test.ts`).
+
+| File | Covers |
+| --- | --- |
+| `lib/learning/learning.test.ts` | XP and level maths, streaks, badge unlocks, `completeLesson`/certificates, quiz grading and XP, coupons, card brand/Luhn/expiry, resume-lesson logic, the demo seed, the leaderboard, and mock-api checkout |
+| `lib/data/data.test.ts` | Seed + overlay merge, soft delete, visibility, audit commit/revert/redo, conflict detection (including key-order independence) |
+| `lib/api/roles.test.ts` | Role rules in the mock api: who may manage which course, admin-only functions, ban/delete/role-change flows, refunds, act-as auditing |
+| `lib/api/api.test.ts` | Public api behaviour (listing, search, login/register errors) |
+| `lib/builder/builder.test.ts` | Draft validation levels, `draftToCourse`, YouTube URL parsing, video file validation, and the deterministic analytics generators |
+| `lib/catalog.test.ts`, `lib/search.test.ts` | Query/filter/sort/paginate/facets; Arabic normalisation and search ranking |
+| `lib/auth/routes.test.ts` | `resolveAuthRedirect` for every role and path group |
+| `lib/format.test.ts` | Currency/number/date/duration formatting in both locales |
+| `lib/mock-data/mock-data.test.ts` | Seed integrity: everything validates against the Zod schemas, unique ids and slugs, consistent references, lessons are contiguous and add up to the course duration, instructor `courses` counts match the catalog |
+| `stores/stores.test.ts` | Cart and prefs stores, and the session cookie the proxy reads |
+| `messages/messages.test.ts` | en/ar have identical keys, no empty strings, same array lengths, same ICU placeholders (including inside plurals) |
+| `lib/i18n-keys.test.ts` | Every translation key referenced in source exists |
+
+## End-to-end tests (Playwright)
+
+Config: `playwright.config.ts`. Runs against a **production build** (`next build && next start -p 3200`) so it tests what ships. Four parallel workers locally, one retry (a test that passes only on retry is reported as "flaky" so it still gets noticed), 15-second expectation timeout, traces and screenshots kept on failure.
+
+Locally the suite can use an installed browser: `PW_CHANNEL=msedge npm run e2e` (or `chrome`). On a fresh machine: `npx playwright install chromium`.
+
+### Helpers (`e2e/support.ts`)
+
+- `signInAs(page, role)`: starts the page already signed in (sets the `kw_session` cookie and the persisted session) for the three demo accounts.
+- `open(page, path)`: navigates and waits for `body[data-hydrated='true']` so clicks are never lost to a not-yet-interactive page.
+- `loginViaUi(page, role)`: uses the real login form via the demo buttons.
+- `switchTo(page, role)` / `signOutQuietly(page)`: change user while keeping the same browser storage (and so the same mock database), for flows that cross roles (a student buys, the admin refunds).
+- `horizontalOverflow(page)`: the document-level overflow check.
+
+Because the mock database is the browser's `localStorage`, each test gets a fresh browser context, which means a fresh seeded database: tests do not interfere with each other.
+
+### Specs
+
+| Spec | What it proves |
+| --- | --- |
+| `auth.spec.ts` | Guests are redirected and the destination is kept; students cannot open admin/instructor; login/logout; wrong password error; form validation; register then log in again later; duplicate email rejected |
+| `catalog.spec.ts` | URL-driven filters and chips; combined filters and empty state; sort and pagination; free filter; live search suggestions; Arabic search with letter variants; Enter → filtered catalog + recent searches; ⌘K palette; EN/AR switch flips to RTL and keeps the route; dark theme persists; no console errors; course page content; friendly not-found and localized 404 |
+| `commerce.spec.ts` | Buy with a coupon after a declined card, then the receipt; card validation and live formatting; free enroll without a card; guest cart then login; invalid coupon and emptying the cart |
+| `learning.spec.ts` | Dashboard stats; course tabs; certificate; reviews; the player (resume, tracking, next/prev and shortcuts, notes, downloads, Q&A); **theater mode** (full-width, sidebar below, no reload, persisted, `T`); enroll gate; quiz locked/pass/fail/retry; wishlist; notifications; profile edits and demo reset; Arabic dashboard in RTL |
+| `instructor.spec.ts` | Dashboard, course list/status, students table (real vs. demo rows), Q&A answer/resolve, analytics, access limits; **builder**: build with a YouTube lesson and an uploaded video (fixture `e2e/fixtures/sample.webm`), reorder, publish, a learner watches it; draft privacy, unpublish and delete; incomplete publish lists what to fix; unsupported files/links rejected; builder in Arabic |
+| `admin.spec.ts` | Overview and access; every admin page renders; user search; **ban applies on next load**, blocks login and can be lifted; role change on next load; deleted users; cannot ban/delete self; **act as** (banner, audit, exit, `/admin` stays reachable); enroll/reset/refund learners; review hide/restore; unpublish/delete/restore courses; edit in builder without changing status; categories and coupons end-to-end; **audit**: conflict warning + forced revert, redo, details, Arabic |
+| `responsive.spec.ts` | About 50 pages in English and Arabic at 390 px width have no horizontal overflow |
+| `a11y.spec.ts` | axe-core (WCAG 2 A/AA, **including colour contrast**) on ~31 pages across roles and in dark mode must have no critical/serious violations; keyboard tests: skip link, command palette, dialog focus trap and Escape |
+
+### Writing a new test: tips from this project
+
+- Wait for something observable (a toast, a heading) before navigating away, so a pending mock-API write (250–500 ms) is not cut off.
+- Prefer role/name locators. Beware strict-mode collisions with the footer ("Email address") and the Next route announcer (`role=alert`).
+- dnd-kit's keyboard dragging needs small pauses between key presses.
+- The player tests that load YouTube need internet access.
+
+## Quality gates run before phase sign-off
+
+`typecheck` → `lint` → `vitest` → `playwright` (full) → `next build`. All green at the end of phase 6.

@@ -25,3 +25,6 @@ export const useRoadmap = (slug: string) => useQuery({ queryKey: ["roadmap", slu
 export const useTestimonials = () => useQuery({ queryKey: ["testimonials"], queryFn: api.getTestimonials });
 export const useSearch = (q: string) =>
   useQuery({ queryKey: ["search", q], queryFn: () => api.search(q), enabled: q.trim().length > 0, placeholderData: keepPreviousData });
+
+export const useCoursesBySlugs = (slugs: string[]) =>
+  useQuery({ queryKey: ["coursesBySlugs", slugs], queryFn: () => api.getCoursesBySlugs(slugs), enabled: slugs.length > 0, placeholderData: keepPreviousData });

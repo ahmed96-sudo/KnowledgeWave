@@ -3,6 +3,8 @@ import { routing } from "@/i18n/routing";
 export type Role = "student" | "instructor" | "admin";
 
 export const SESSION_COOKIE = "kw_session";
+/** Set to "admin" while an admin is acting as another user, so /admin stays reachable. */
+export const ACTOR_COOKIE = "kw_actor";
 
 /** Remove the leading `/en` or `/ar` from a pathname. */
 export function stripLocale(pathname: string): string {
@@ -25,7 +27,7 @@ const startsWithAny = (path: string, prefixes: string[]) =>
  * ponytail: the mock cookie holds the role; a real httpOnly session cookie can't be read here,
  * so the proxy would only check that it exists and /me would supply the role.
  */
-export function resolveAuthRedirect(pathname: string, role: Role | null): string | null {
+export function resolveAuthRedirect(pathname: string, role: Role | null, actorIsAdmin = false): string | null {
   const path = stripLocale(pathname);
 
   if (startsWithAny(path, AUTH_PAGES)) return role ? "/dashboard" : null;
@@ -36,8 +38,8 @@ export function resolveAuthRedirect(pathname: string, role: Role | null): string
     startsWithAny(path, ["/admin"]);
   if (needsLogin && !role) return `/login?next=${encodeURIComponent(path)}`;
 
-  if (startsWithAny(path, ["/admin"]) && role !== "admin") return "/";
-  if (startsWithAny(path, ["/instructor"]) && role !== "instructor" && role !== "admin") return "/";
+  if (startsWithAny(path, ["/admin"]) && role !== "admin" && !actorIsAdmin) return "/";
+  if (startsWithAny(path, ["/instructor"]) && role !== "instructor" && role !== "admin" && !actorIsAdmin) return "/";
 
   return null;
 }

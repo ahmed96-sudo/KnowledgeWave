@@ -53,7 +53,13 @@
     "remove": "Remove from cart",
     "total": "Total",
     "checkout": "Checkout",
-    "checkoutSoon": "Checkout opens in the next build phase."
+    "checkoutSoon": "Checkout opens in the next build phase.",
+    "pageTitle": "Your cart",
+    "pageSubtitle": "{count, plural, =0 {Nothing here yet} one {1 course} other {# courses}}",
+    "emptyTitle": "Your cart is empty",
+    "browse": "Browse courses",
+    "loginToCheckout": "Log in to check out",
+    "viewCart": "View cart"
   },
   "palette": {
     "title": "Command palette",
@@ -89,7 +95,22 @@
     "messageShort": "Your message is a bit short (10+ characters).",
     "invalidCredentials": "Incorrect email or password.",
     "emailTaken": "An account with this email already exists.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "ratingRequired": "Please choose a star rating.",
+    "commentLong": "Keep it under 400 characters.",
+    "bioLong": "Keep it under 240 characters.",
+    "required": "This field is required.",
+    "passwordMismatch": "Passwords do not match.",
+    "wrongPassword": "Current password is incorrect.",
+    "cardInvalid": "Enter a valid card number.",
+    "expiryInvalid": "Enter a valid, future expiry (MM/YY).",
+    "cvcInvalid": "Enter the 3 or 4 digit security code.",
+    "cardDeclined": "Your card was declined. Try a different card.",
+    "banned": "Your account has been suspended.",
+    "accountGone": "Your account is no longer available.",
+    "forbidden": "You do not have permission to do that.",
+    "conflict": "This changed since the entry was recorded.",
+    "invalid": "Please check the form and try again."
   },
   "home": {
     "hero": {
@@ -221,7 +242,11 @@
     "coursesCount": "{count, plural, one {# course} other {# courses}}",
     "reviews": "Learner reviews",
     "basedOn": "Based on {count} ratings",
-    "related": "Related courses"
+    "related": "Related courses",
+    "continueLearning": "Continue learning",
+    "yourReview": "Your review",
+    "you": "You",
+    "new": "New"
   },
   "catalog": {
     "title": "All courses",
@@ -485,10 +510,880 @@
       "admin": "Administrator account"
     },
     "soon": "Your personal dashboard is coming in the next build phase.",
-    "browse": "Browse courses"
+    "browse": "Browse courses",
+    "hello": "Hi {name}, welcome back!",
+    "subtitleActive": "Great job, you have already learned today.",
+    "subtitleIdle": "Learn a little today to keep your streak alive.",
+    "adminSoon": "The administrator dashboard arrives in a later build phase.",
+    "instructorSoon": "The instructor dashboard arrives in a later build phase.",
+    "alsoLearn": "In the meantime you can learn like any student.",
+    "openLearning": "Open my learning",
+    "recommended": "Recommended for you",
+    "browseAll": "Browse all",
+    "stats": {
+      "level": "Level {level}",
+      "toNext": "{xp} XP to level {level}",
+      "streak": "Learning streak",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "best": "Best: {count} days",
+      "time": "Time learned",
+      "minutes": "{count} min",
+      "lessons": "{count, plural, one {# lesson completed} other {# lessons completed}}",
+      "certificates": "Certificates",
+      "enrolled": "{count, plural, one {# course enrolled} other {# courses enrolled}}"
+    },
+    "goal": {
+      "title": "Weekly goal",
+      "aria": "{done} of {goal} lessons completed this week",
+      "lessons": "lessons",
+      "reached": "Goal reached. Fantastic!",
+      "remaining": "{count, plural, one {1 more lesson to go} other {# more lessons to go}}"
+    },
+    "activity": {
+      "title": "This week",
+      "total": "{minutes} min total",
+      "aria": "Bar chart of learning minutes over the last 7 days, {minutes} minutes in total",
+      "minutes": "{minutes} min"
+    },
+    "badges": {
+      "title": "Badges",
+      "count": "{earned} of {total} earned",
+      "unlocked": "Unlocked",
+      "locked": "Locked"
+    },
+    "leaderboard": {
+      "title": "Leaderboard",
+      "thisWeek": "This week",
+      "you": "You"
+    },
+    "continue": {
+      "title": "Continue learning",
+      "all": "All my courses",
+      "emptyTitle": "You are all caught up",
+      "emptyBody": "Every course you started is complete. Pick something new to learn.",
+      "browse": "Browse courses",
+      "noneTitle": "Start your first course",
+      "noneBody": "Enroll in a course and it will show up here, ready to resume.",
+      "progress": "{percent}% complete",
+      "lessonsDone": "{done} of {total} lessons",
+      "resume": "Resume"
+    }
   },
   "player": {
     "unavailable": "This video isn’t available yet.",
-    "play": "Play video: {title}"
+    "play": "Play video: {title}",
+    "noTracking": "Progress tracking is unavailable (the video API was blocked). Use “Mark complete” when you finish.",
+    "missingTitle": "Video not found on this device",
+    "missingBody": "Uploaded demo videos are stored in the browser that uploaded them.",
+    "curriculum": "Course content",
+    "progress": "{percent}% complete",
+    "lessonsDone": "{done} of {total} lessons",
+    "quiz": "Course quiz",
+    "quizLocked": "Finish all lessons to unlock the quiz",
+    "certificate": "Your certificate",
+    "back": "Back to my courses",
+    "lessonOf": "Lesson {n} of {total}",
+    "theater": "Theater mode",
+    "previous": "Previous",
+    "next": "Next",
+    "completed": "Completed",
+    "markComplete": "Mark complete",
+    "credit": "Video by {channel} on YouTube",
+    "tabs": {
+      "overview": "Overview",
+      "notes": "Notes",
+      "resources": "Resources",
+      "qa": "Q&A"
+    },
+    "gate": {
+      "body": "Enroll to watch the lessons, track your progress and earn a certificate.",
+      "buy": "Buy for {price}",
+      "enrolled": "You are enrolled!",
+      "enrollFree": "Enroll for free",
+      "details": "View course details"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "body": "Work faster without leaving the keyboard.",
+      "next": "Next lesson",
+      "previous": "Previous lesson",
+      "complete": "Mark complete",
+      "theater": "Toggle theater mode",
+      "help": "Show shortcuts"
+    },
+    "complete": {
+      "title": "Course complete!",
+      "body": "Amazing work. Your certificate is ready. Take the quiz to test what you learned.",
+      "quiz": "Take the quiz",
+      "certificate": "View certificate",
+      "review": "Leave a review"
+    },
+    "notFound": "We could not find that course",
+    "backToCourses": "Back to courses",
+    "lessonNotFound": "We could not find that lesson",
+    "backToCourse": "Back to the course",
+    "notes": {
+      "saved": "Note saved",
+      "placeholder": "Write a note for this moment…",
+      "label": "New note",
+      "hint": "Saved at {time}. Press Ctrl/⌘+Enter to add.",
+      "download": "Download",
+      "add": "Add note",
+      "empty": "No notes for this lesson yet.",
+      "jump": "Jump to {time}",
+      "delete": "Delete note"
+    },
+    "resources": {
+      "download": "Download",
+      "outline": {
+        "title": "Course outline",
+        "body": "Outcomes, requirements and every lesson (Markdown)."
+      },
+      "notes": {
+        "title": "My notes for this lesson",
+        "body": "Your timestamped notes (Markdown)."
+      }
+    },
+    "qa": {
+      "posted": "Question posted",
+      "placeholder": "Ask a question about this lesson…",
+      "label": "Your question",
+      "ask": "Ask question",
+      "empty": "No questions yet. Be the first to ask!",
+      "instructor": "Instructor",
+      "replyPlaceholder": "Write a reply…",
+      "send": "Send",
+      "reply": "Reply"
+    }
+  },
+  "gamification": {
+    "xp": "+{amount} XP",
+    "levelUp": "Level up! You reached level {level}.",
+    "badgeUnlocked": "Badge unlocked: {name}",
+    "certificateEarned": "You earned a certificate!",
+    "viewCertificate": "View"
+  },
+  "student": {
+    "nav": {
+      "label": "Learner menu",
+      "dashboard": "Dashboard",
+      "myCourses": "My courses",
+      "wishlist": "Wishlist",
+      "orders": "Orders",
+      "certificates": "Certificates",
+      "notifications": "Notifications",
+      "profile": "Profile & settings"
+    }
+  },
+  "myCourses": {
+    "title": "My courses",
+    "subtitle": "Everything you are learning, in one place.",
+    "emptyTitle": "No courses yet",
+    "emptyBody": "Courses you enroll in will appear here.",
+    "browse": "Browse courses",
+    "completed": "Completed",
+    "progress": "{percent}% complete",
+    "lessonsDone": "{done} of {total} lessons",
+    "start": "Start",
+    "continue": "Continue",
+    "rewatch": "Watch again",
+    "quiz": "Take quiz",
+    "certificate": "Certificate",
+    "review": "Leave a review",
+    "editReview": "Edit your review",
+    "tabs": {
+      "all": "All",
+      "inProgress": "In progress",
+      "completed": "Completed"
+    },
+    "empty": {
+      "all": "Nothing here yet",
+      "inProgress": "No courses in progress",
+      "completed": "No completed courses yet"
+    }
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "subtitle": "Courses you saved for later.",
+    "emptyTitle": "Your wishlist is empty",
+    "emptyBody": "Tap the heart on any course to save it here.",
+    "browse": "Browse courses",
+    "loginToSave": "Log in to save courses to your wishlist.",
+    "login": "Log in",
+    "removed": "Removed from wishlist",
+    "saved": "Saved to wishlist",
+    "remove": "Remove from wishlist",
+    "add": "Save to wishlist"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "{count, plural, =0 {You are all caught up} one {1 unread notification} other {# unread notifications}}",
+    "markAll": "Mark all as read",
+    "emptyTitle": "No notifications",
+    "emptyBody": "We will let you know about XP, badges, orders and more.",
+    "new": "New",
+    "bell": "Notifications, {count, plural, =0 {none unread} other {# unread}}",
+    "viewAll": "View all notifications"
+  },
+  "orders": {
+    "title": "Orders",
+    "subtitle": "Your purchase history and receipts.",
+    "emptyTitle": "No orders yet",
+    "emptyBody": "When you buy a course, your receipt will show up here.",
+    "browse": "Browse courses",
+    "items": "{count, plural, one {# course} other {# courses}}",
+    "paid": "Paid",
+    "notFound": "We could not find that order",
+    "back": "Back to orders",
+    "receipt": "Receipt",
+    "print": "Print",
+    "date": "Date",
+    "payment": "Payment method",
+    "free": "Free",
+    "subtotal": "Subtotal",
+    "discount": "Discount ({code})",
+    "total": "Total",
+    "demoNote": "Demo receipt: no real payment was made.",
+    "success": {
+      "title": "Payment successful!",
+      "body": "You are enrolled. Your courses are ready to start.",
+      "cta": "Go to my courses"
+    }
+  },
+  "certificates": {
+    "title": "Certificates",
+    "subtitle": "Proof of what you have completed.",
+    "emptyTitle": "No certificates yet",
+    "emptyBody": "Finish every lesson of a course to earn your certificate.",
+    "continue": "Continue learning",
+    "notFound": "We could not find that certificate",
+    "back": "Back to certificates",
+    "print": "Print or save as PDF",
+    "kicker": "KnowledgeWave",
+    "heading": "Certificate of Completion",
+    "presentedTo": "This certificate is presented to",
+    "forCompleting": "for successfully completing",
+    "hours": "{count, plural, one {# hour} other {# hours}} of video lessons",
+    "date": "Date",
+    "instructor": "Instructor",
+    "id": "Certificate ID",
+    "demoNote": "Demo certificate for a demo project."
+  },
+  "profile": {
+    "title": "Profile & settings",
+    "subtitle": "Manage your account and learning preferences.",
+    "tabs": {
+      "profile": "Profile",
+      "preferences": "Preferences",
+      "security": "Security",
+      "data": "Demo data"
+    },
+    "saved": "Profile saved",
+    "name": "Full name",
+    "email": "Email address",
+    "bio": "About you",
+    "weeklyGoal": "Weekly goal (lessons)",
+    "weeklyGoalHint": "How many lessons you want to finish each week.",
+    "save": "Save changes",
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "switches": {
+      "autoplayNext": {
+        "title": "Autoplay next lesson",
+        "body": "Continue to the next lesson when one finishes."
+      },
+      "emailNotifications": {
+        "title": "Email notifications",
+        "body": "Progress reminders and receipts."
+      },
+      "productUpdates": {
+        "title": "Product updates",
+        "body": "News about new courses and features."
+      }
+    },
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password updated",
+    "resetTitle": "Reset demo data",
+    "resetBody": "All progress, notes, orders and settings are stored in this browser. Reset to return to the starting demo state.",
+    "resetButton": "Reset demo data",
+    "resetConfirmTitle": "Reset everything?",
+    "resetConfirmBody": "This clears your progress, notes, orders and Q&A in this browser. It cannot be undone.",
+    "resetDone": "Demo data reset",
+    "cancel": "Cancel"
+  },
+  "review": {
+    "title": "Rate this course",
+    "editTitle": "Edit your review",
+    "rating": "Your rating",
+    "stars": "{count, plural, one {1 star} other {# stars}}",
+    "comment": "Your review (optional)",
+    "placeholder": "What did you like? What could be better?",
+    "cancel": "Cancel",
+    "submit": "Submit review",
+    "thanks": "Thanks for your review!"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "subtitle": "Secure your spot in just a few steps.",
+    "emptyTitle": "Nothing to check out",
+    "emptyBody": "Add a course to your cart first.",
+    "browse": "Browse courses",
+    "enrolled": "You are enrolled!",
+    "demo": {
+      "title": "Demo payment: no real charge",
+      "body": "This is a practice checkout. Never enter a real card. Use a test card:",
+      "success": "Fill test card (success)",
+      "decline": "Fill test card (declined)"
+    },
+    "contact": "Contact details",
+    "name": "Name on card",
+    "email": "Email for receipt",
+    "payment": "Payment details",
+    "cardNumber": "Card number",
+    "expiry": "Expiry date",
+    "cvc": "Security code",
+    "processing": "Processing…",
+    "enrollNow": "Enroll now",
+    "pay": "Pay {amount}",
+    "coupon": {
+      "applied": "{code} applied: {percent}% off",
+      "remove": "Remove coupon",
+      "placeholder": "Coupon code",
+      "label": "Coupon code",
+      "apply": "Apply",
+      "invalid": "That code isn’t valid.",
+      "hint": "Try WAVE10 or STUDENT20"
+    },
+    "summary": {
+      "title": "Order summary",
+      "free": "Free",
+      "subtotal": "Subtotal",
+      "discount": "Discount ({code})",
+      "total": "Total"
+    }
+  },
+  "quiz": {
+    "notFound": "We could not find that course",
+    "lockedTitle": "The quiz is locked",
+    "lockedBody": "Finish every lesson of the course to unlock its quiz.",
+    "continueLearning": "Continue learning",
+    "title": "Course quiz",
+    "intro": "{count} questions · {minutes} minutes · pass mark {pass}%",
+    "best": "Your best score: {score}/{total}",
+    "start": "Start quiz",
+    "retry": "Try again",
+    "questionOf": "Question {n} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "finish": "Finish quiz",
+    "grading": "Grading…",
+    "passed": "You passed!",
+    "failed": "Not quite yet",
+    "passedBody": "Great work. You earned XP for this result.",
+    "failedBody": "You need {pass}% to pass. Review the answers below and try again.",
+    "certificate": "View certificate",
+    "back": "Back to my courses",
+    "review": "Review your answers",
+    "yourAnswer": "Your answer",
+    "unanswered": "No answer",
+    "correct": "Correct answer"
+  },
+  "area": {
+    "forbiddenTitle": "You don’t have access to this area",
+    "forbiddenBody": "This page is for a different kind of account.",
+    "goBack": "Go to my dashboard"
+  },
+  "instructor": {
+    "nav": {
+      "label": "Instructor menu",
+      "dashboard": "Dashboard",
+      "courses": "My courses",
+      "students": "Students",
+      "questions": "Questions",
+      "analytics": "Analytics",
+      "learning": "My learning"
+    },
+    "dashboard": {
+      "hello": "Hi {name}, here is how your courses are doing",
+      "subtitle": "Your students, earnings and feedback at a glance.",
+      "create": "Create a course",
+      "emptyTitle": "Create your first course",
+      "emptyBody": "Build a course with your own videos or YouTube links, then publish it for learners.",
+      "students": "Students",
+      "demoNote": "Includes demo learners",
+      "revenue": "Earnings (30 days)",
+      "revenueNote": "After the 15% platform fee",
+      "rating": "Average rating",
+      "courses": "Courses",
+      "courseSplit": "{published} published · {drafts} drafts",
+      "earnings": "Earnings over the last 30 days",
+      "earningsAria": "Area chart of daily earnings, {total} in the last 30 days",
+      "topCourses": "Top courses",
+      "studentsCount": "{count} students",
+      "recentReviews": "Recent reviews",
+      "openQuestions": "{count, plural, one {# open question} other {# open questions}}",
+      "noReviews": "No reviews yet."
+    },
+    "courses": {
+      "title": "My courses",
+      "subtitle": "Create, edit and publish your courses.",
+      "create": "New course",
+      "tabs": {
+        "all": "All",
+        "published": "Published",
+        "draft": "Drafts",
+        "archived": "Archived",
+        "deleted": "Deleted"
+      },
+      "emptyTitle": "No courses here yet",
+      "emptyBody": "Create a course and it will show up here.",
+      "status": {
+        "published": "Published",
+        "draft": "Draft",
+        "archived": "Archived"
+      },
+      "featured": "Featured",
+      "free": "Free",
+      "students": "{count} students",
+      "noRatings": "No ratings yet",
+      "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+      "edit": "Edit",
+      "more": "More actions for {title}",
+      "unpublish": "Unpublish (back to draft)",
+      "publish": "Publish",
+      "archive": "Archive",
+      "view": "View public page",
+      "delete": "Delete",
+      "deleteTitle": "Delete this course?",
+      "deleteBody": "“{title}” will be hidden from learners. Students who already enrolled keep access, and an admin can restore it.",
+      "cancel": "Cancel",
+      "toast": {
+        "published": "Course published",
+        "draft": "Moved back to drafts",
+        "archived": "Course archived",
+        "deleted": "Course deleted"
+      }
+    },
+    "students": {
+      "title": "Students",
+      "subtitle": "Everyone learning from your courses.",
+      "search": "Search by name or email",
+      "course": "Course",
+      "allCourses": "All courses",
+      "student": "Student",
+      "progress": "Progress",
+      "lastActive": "Last active",
+      "demo": "Demo",
+      "emptyTitle": "No students found",
+      "emptyBody": "Students appear here when they enroll in your courses."
+    },
+    "questions": {
+      "title": "Questions",
+      "subtitle": "Answer what learners ask in your lessons.",
+      "tabs": {
+        "open": "Open",
+        "answered": "Answered",
+        "all": "All"
+      },
+      "emptyTitle": "No questions here",
+      "emptyBody": "You are all caught up.",
+      "resolved": "Resolved",
+      "markResolved": "Mark resolved",
+      "you": "You",
+      "replyPlaceholder": "Write your answer…",
+      "reply": "Reply",
+      "sent": "Reply sent"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "subtitle": "How a course is performing.",
+      "course": "Course",
+      "emptyTitle": "Nothing to analyse yet",
+      "emptyBody": "Create and publish a course to see analytics.",
+      "enrollments90": "Enrollments (90 days)",
+      "revenue90": "Earnings (90 days)",
+      "avgCompletion": "Average lesson completion",
+      "enrollmentsTitle": "Enrollments over time",
+      "enrollmentsAria": "Area chart of daily enrollments, {count} in 90 days",
+      "dropoffTitle": "Where learners drop off",
+      "dropoffAria": "Bar chart of the percentage of learners who completed each lesson",
+      "ratingsTitle": "Rating breakdown",
+      "ratingsAria": "Bar chart of ratings from five to one star",
+      "demoNote": "Charts combine real activity in this browser with generated demo numbers."
+    },
+    "builder": {
+      "english": "English",
+      "arabic": "العربية",
+      "remove": "Remove",
+      "newTitle": "Create a course",
+      "editTitle": "Edit course",
+      "subtitle": "Build it step by step. You can save a draft any time.",
+      "back": "Back",
+      "steps": "Course builder steps",
+      "steps_basics": "Basics",
+      "steps_curriculum": "Curriculum",
+      "steps_quiz": "Quiz",
+      "steps_pricing": "Pricing & publish",
+      "hasIssues": "Needs attention",
+      "previous": "Previous",
+      "next": "Next",
+      "saveDraft": "Save draft",
+      "publish": "Publish course",
+      "fixIssues": "{count, plural, one {Fix # issue first} other {Fix # issues first}}",
+      "published": "“{title}” is published",
+      "savedDraft": "Draft saved: “{title}”",
+      "notFound": "We could not find that course, or you can’t edit it",
+      "video": {
+        "source": "Video source",
+        "youtube": "YouTube link",
+        "upload": "Upload video",
+        "linkLabel": "YouTube video link",
+        "invalidLink": "That doesn’t look like a YouTube link.",
+        "linkHint": "Paste a watch, share or embed link. Add ?t=90 to start at a given second.",
+        "drop": "Drop an MP4 or WebM here, or click to choose",
+        "limits": "MP4 or WebM, up to {size}",
+        "errors": {
+          "type": "Only MP4 and WebM videos are supported.",
+          "size": "That file is larger than {size}.",
+          "empty": "That file is empty.",
+          "failed": "The upload failed. Please try again."
+        },
+        "uploading": "Uploading",
+        "uploaded": "Video uploaded",
+        "duration": "{minutes} min"
+      },
+      "lesson": {
+        "title": "Lesson",
+        "description": "Name the lesson and choose its video.",
+        "name": "Lesson title",
+        "video": "Video",
+        "minutes": "Length (minutes)",
+        "minutesHint": "Used for the course total. Uploaded videos are measured automatically.",
+        "preview": "Free preview",
+        "previewHint": "Anyone can watch this lesson before enrolling.",
+        "cancel": "Cancel",
+        "save": "Save lesson"
+      },
+      "basics": {
+        "instructor": "Instructor",
+        "title": "Course title",
+        "subtitle": "Subtitle",
+        "description": "Description",
+        "category": "Category",
+        "level": "Level",
+        "language": "Course language",
+        "tags": "Tags",
+        "tagsHint": "Separate with commas. They help learners find the course.",
+        "outcomes": "What learners will learn",
+        "requirements": "Requirements",
+        "addOutcome": "Add outcome",
+        "addRequirement": "Add requirement",
+        "levels": {
+          "beginner": "Beginner",
+          "intermediate": "Intermediate",
+          "advanced": "Advanced"
+        }
+      },
+      "curriculum": {
+        "hint": "Group lessons into sections. Drag the handles to reorder, or focus a handle and use Space and the arrow keys.",
+        "moveSection": "Move section {n}",
+        "section": "Section {n}",
+        "sectionTitle": "Section {n} title",
+        "sectionPlaceholder": "e.g. Getting started",
+        "removeSection": "Remove section {n}",
+        "moveLesson": "Move lesson {n}",
+        "untitled": "Untitled lesson",
+        "upload": "Uploaded video",
+        "min": "min",
+        "free": "Free",
+        "editLesson": "Edit lesson {n}",
+        "removeLesson": "Remove lesson {n}",
+        "addLesson": "Add lesson",
+        "addSection": "Add section"
+      },
+      "quiz": {
+        "hint": "Optional. Write up to 10 multiple-choice questions. Without a quiz, learners get a general one for the category.",
+        "question": "Question {n}",
+        "remove": "Remove question {n}",
+        "text": "Question",
+        "options": "Answer options",
+        "pickCorrect": "select the correct one",
+        "correct": "Option {n} is correct",
+        "option": "Option {n}",
+        "add": "Add question"
+      },
+      "pricing": {
+        "price": "Price (USD)",
+        "priceHint": "Use 0 for a free course.",
+        "original": "Original price (optional)",
+        "originalHint": "Shown crossed out to display a discount.",
+        "lessons": "Lessons",
+        "duration": "Total length",
+        "min": "min",
+        "youGet": "You earn per sale",
+        "checklist": "Before you publish",
+        "ready": "Everything is ready to publish.",
+        "fix": "Fix",
+        "issues": {
+          "title": "Add a course title",
+          "category": "Choose a category",
+          "noLessons": "Add at least one lesson",
+          "lessonTitle": "Every lesson needs a title",
+          "lessonVideo": "Every lesson needs a valid video",
+          "lessonDuration": "Every lesson needs a length",
+          "questionIncomplete": "Finish every quiz question (all four options)",
+          "price": "Enter a valid price",
+          "originalPrice": "Original price must be higher than the price",
+          "description": "Write a description (20+ characters)",
+          "subtitle": "Add a short subtitle",
+          "outcomes": "Add at least one learning outcome",
+          "sectionTitle": "Give every section a title"
+        }
+      },
+      "saveChanges": "Save changes",
+      "savedChanges": "Saved changes to “{title}”"
+    }
+  },
+  "admin": {
+    "nav": {
+      "label": "Admin menu",
+      "overview": "Overview",
+      "users": "Users",
+      "courses": "Courses",
+      "orders": "Orders",
+      "reviews": "Reviews",
+      "categories": "Categories",
+      "coupons": "Coupons",
+      "audit": "Audit log"
+    },
+    "acting": {
+      "viewingAs": "Viewing as {name}",
+      "roles": {
+        "student": "student",
+        "instructor": "instructor",
+        "admin": "admin"
+      },
+      "audited": "Changes you make are logged.",
+      "exit": "Exit"
+    },
+    "overview": {
+      "title": "Platform overview",
+      "subtitle": "Everything happening on KnowledgeWave.",
+      "users": "Users",
+      "userSplit": "{students} students · {instructors} instructors",
+      "courses": "Courses",
+      "courseSplit": "{published} published · {drafts} drafts",
+      "enrollments": "Enrollments",
+      "orders": "{count, plural, one {# order placed here} other {# orders placed here}}",
+      "revenue": "Platform earnings (30 days)",
+      "revenueNote": "Estimated from enrollments",
+      "enrollmentsChart": "Enrollments, last 30 days",
+      "chartAria": "Area chart of daily enrollments across all courses",
+      "recent": "Recent admin activity",
+      "viewAudit": "Open audit log",
+      "noActivity": "No admin changes yet."
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Manage accounts, roles and learning data.",
+      "search": "Search by name or email",
+      "role": "Role",
+      "allRoles": "All roles",
+      "roles": {
+        "student": "Student",
+        "instructor": "Instructor",
+        "admin": "Admin"
+      },
+      "cols": {
+        "user": "User",
+        "role": "Role",
+        "status": "Status",
+        "courses": "Courses",
+        "joined": "Joined"
+      },
+      "actions": "Actions",
+      "actionsFor": "Actions for {name}",
+      "you": "you",
+      "status": {
+        "active": "Active",
+        "banned": "Banned",
+        "deleted": "Deleted"
+      },
+      "edit": "Edit details",
+      "learningData": "Learning data",
+      "actAs": "Act as this user",
+      "resetPassword": "Reset password",
+      "ban": "Ban",
+      "unban": "Unban",
+      "delete": "Delete",
+      "restore": "Restore",
+      "editTitle": "Edit user",
+      "editBody": "Changes apply the next time they load a page.",
+      "name": "Full name",
+      "email": "Email address",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "toast": {
+        "updated": "User updated",
+        "passwordReset": "Password reset to the demo password",
+        "unbanned": "User unbanned",
+        "banned": "User banned",
+        "restored": "User restored",
+        "deleted": "User deleted"
+      },
+      "learning": {
+        "title": "Learning data: {name}",
+        "body": "Change enrollments, reset progress or refund orders. Everything is logged and can be reverted.",
+        "courses": "Courses",
+        "orders": "Orders",
+        "noCourses": "Not enrolled in any course.",
+        "noOrders": "No orders.",
+        "resetProgress": "Reset progress",
+        "unenroll": "Remove",
+        "enrollIn": "Enroll in a course…",
+        "enroll": "Enroll",
+        "refunded": "Refunded",
+        "refund": "Refund",
+        "toast": {
+          "reset": "Progress reset",
+          "removed": "Enrollment removed",
+          "enrolled": "Enrolled",
+          "refunded": "Order refunded"
+        }
+      }
+    },
+    "courses": {
+      "title": "All courses",
+      "subtitle": "Review, edit, feature or restore any course.",
+      "search": "Search courses",
+      "emptyTitle": "No courses match",
+      "by": "by {name}",
+      "restore": "Restore",
+      "feature": "Feature",
+      "unfeature": "Remove feature",
+      "toast": {
+        "restored": "Course restored",
+        "unfeatured": "No longer featured",
+        "featured": "Course featured"
+      }
+    },
+    "orders": {
+      "title": "Orders",
+      "subtitle": "Every purchase on the platform.",
+      "emptyTitle": "No orders yet",
+      "emptyBody": "Orders appear when learners check out.",
+      "cols": {
+        "order": "Order",
+        "customer": "Customer",
+        "items": "Courses",
+        "total": "Total",
+        "status": "Status"
+      },
+      "status": {
+        "paid": "Paid",
+        "refunded": "Refunded"
+      },
+      "refund": "Refund",
+      "toast": {
+        "refunded": "Order refunded"
+      }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Hide inappropriate reviews or bring them back.",
+      "tabs": {
+        "all": "All",
+        "hidden": "Hidden"
+      },
+      "emptyTitle": "No reviews",
+      "hidden": "Hidden",
+      "restore": "Restore",
+      "hide": "Hide",
+      "toast": {
+        "restored": "Review restored",
+        "hidden": "Review hidden"
+      }
+    },
+    "categories": {
+      "title": "Categories",
+      "subtitle": "Organise the catalog.",
+      "add": "Add category",
+      "deleted": "Deleted",
+      "edit": "Edit {name}",
+      "restore": "Restore {name}",
+      "delete": "Delete {name}",
+      "newTitle": "New category",
+      "editTitle": "Edit category",
+      "body": "Names and descriptions in both languages.",
+      "name": "Name",
+      "description": "Description",
+      "icon": "Icon",
+      "exists": "A category with that name already exists.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "toast": {
+        "updated": "Category updated",
+        "created": "Category created",
+        "restored": "Category restored",
+        "deleted": "Category deleted"
+      }
+    },
+    "coupons": {
+      "title": "Coupons",
+      "subtitle": "Discount codes learners can use at checkout.",
+      "add": "Add coupon",
+      "deleted": "Deleted",
+      "edit": "Edit {code}",
+      "restore": "Restore {code}",
+      "delete": "Delete {code}",
+      "newTitle": "New coupon",
+      "editTitle": "Edit coupon",
+      "body": "Percentage discounts, applied to the cart total.",
+      "code": "Code",
+      "percent": "Discount (%)",
+      "active": "Active",
+      "exists": "That code already exists.",
+      "off": "{percent}% off",
+      "activeLabel": "Active",
+      "inactive": "Inactive",
+      "cancel": "Cancel",
+      "save": "Save",
+      "toast": {
+        "updated": "Coupon updated",
+        "created": "Coupon created",
+        "restored": "Coupon restored",
+        "deleted": "Coupon deleted"
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "Every admin change, with before and after. Revert any of them.",
+      "filter": "Filter by type",
+      "allEntities": "All types",
+      "emptyTitle": "No changes recorded",
+      "emptyBody": "Admin changes will appear here and can be reverted.",
+      "actingAs": "acting as {name}",
+      "reverted": "Reverted",
+      "details": "Details",
+      "redo": "Redo",
+      "revert": "Revert",
+      "before": "Before",
+      "after": "After",
+      "conflictTitle": "This changed since",
+      "conflictBody": "Newer changes exist on this item. Reverting will overwrite them with the older value.",
+      "cancel": "Cancel",
+      "revertAnyway": "Revert anyway",
+      "toast": {
+        "reverted": "Change reverted"
+      }
+    }
   }
 }

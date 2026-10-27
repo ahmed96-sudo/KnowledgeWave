@@ -1,61 +1,87 @@
-import { categories, courses, instructors, reviews, roadmaps, testimonials, demoUsers, DEMO_PASSWORD } from "@/lib/mock-data";
+import { roadmaps, testimonials } from "@/lib/mock-data";
 import { queryCourses, recommendCourses, type CourseQuery, type RecommendInput } from "@/lib/catalog";
 import { searchCorpus } from "@/lib/search";
-import type { LoginInput, RegisterInput, User } from "@/lib/schemas";
+import type { Account, Course, LoginInput, RegisterInput, User } from "@/lib/schemas";
+import { allCategories, allCourses, allCoursesWithDeleted, allInstructors, findCourse, isPublic, publicCourses, reviewsFor } from "@/lib/data/catalog";
+import { findAccountByEmail, getAccount, getUserData, listAccounts, readDb, timestamp, updateDb } from "@/lib/db";
+import { uniqueSlug } from "@/lib/slug";
 import { wait } from "./delay";
+import { currentUsers } from "./context";
 
 /**
  * Mock API. Every function is async and returns plain typed data, so replacing the body
  * with `fetch("/api/...")` against Express leaves the UI untouched.
  */
 export class ApiError extends Error {
-  constructor(public code: "invalidCredentials" | "emailTaken" | "notFound") {
+  constructor(public code: "invalidCredentials" | "emailTaken" | "notFound" | "cardInvalid" | "cardDeclined" | "banned" | "forbidden" | "conflict" | "invalid") {
     super(code);
   }
 }
 
+export const toUser = (a: Account): User => ({ id: a.id, name: a.name, email: a.email, role: a.role, instructorId: a.instructorId });
+
+/** Can this viewer see a course that is not public (draft/archived)? Owners, admins and enrolled learners can. */
+function canSeeHidden(course: { slug: string; instructorId: string }): boolean {
+  const { user, realUser } = currentUsers();
+  if (realUser?.role === "admin" || user?.role === "admin") return true;
+  if (!user) return false;
+  if (user.instructorId && user.instructorId === course.instructorId) return true;
+  return getUserData(user.id).enrollments.some((e) => e.slug === course.slug);
+}
+
+/** A soft-deleted course stays reachable for learners who already enrolled (and for admins). */
+function canSeeDeleted(course: { slug: string }): boolean {
+  const { user, realUser } = currentUsers();
+  if (realUser?.role === "admin" || user?.role === "admin") return true;
+  return !!user && getUserData(user.id).enrollments.some((e) => e.slug === course.slug);
+}
+
+const visibleTo = (course: Course) => (course.deletedAt ? canSeeDeleted(course) : isPublic(course) || canSeeHidden(course));
+
 export const api = {
   async listCourses(query: CourseQuery = {}) {
     await wait();
-    return queryCourses(courses, query);
+    return queryCourses(publicCourses(), query);
   },
   async getCourse(slug: string) {
     await wait();
-    const course = courses.find((c) => c.slug === slug);
-    if (!course) throw new ApiError("notFound");
+    const course = findCourse(slug);
+    if (!course || !visibleTo(course)) throw new ApiError("notFound");
     return course;
   },
   async getCoursesBySlugs(slugs: string[]) {
     await wait();
-    return slugs.map((s) => courses.find((c) => c.slug === s)).filter((c) => c !== undefined);
+    const all = allCoursesWithDeleted();
+    return slugs.flatMap((s) => { const c = all.find((x) => x.slug === s); return c && (!c.deletedAt || canSeeDeleted(c)) ? [c] : []; });
   },
   async getRecommended(input: RecommendInput = {}) {
     await wait();
-    return recommendCourses(courses, input);
+    return recommendCourses(publicCourses(), input);
   },
   async getRelated(slug: string, limit = 3) {
     await wait();
-    const base = courses.find((c) => c.slug === slug);
+    const base = findCourse(slug);
     if (!base) return [];
-    return courses.filter((c) => c.category === base.category && c.slug !== slug).slice(0, limit);
+    return publicCourses().filter((c) => c.category === base.category && c.slug !== slug).slice(0, limit);
   },
   async getCategories() {
     await wait(120);
-    return categories;
+    return allCategories();
   },
   async getInstructors() {
     await wait();
-    return instructors;
+    return allInstructors();
   },
   async getInstructor(id: string) {
     await wait();
-    const instructor = instructors.find((i) => i.id === id);
+    const instructor = allInstructors().find((i) => i.id === id);
     if (!instructor) throw new ApiError("notFound");
-    return { instructor, courses: courses.filter((c) => c.instructorId === id) };
+    return { instructor, courses: publicCourses().filter((c) => c.instructorId === id) };
   },
   async getReviews(courseId: string) {
     await wait();
-    return reviews.filter((r) => r.courseId === courseId);
+    const course = allCourses().find((c) => c.id === courseId);
+    return course ? reviewsFor(course) : [];
   },
   async getRoadmaps() {
     await wait();
@@ -65,7 +91,8 @@ export const api = {
     await wait();
     const roadmap = roadmaps.find((r) => r.slug === slug);
     if (!roadmap) throw new ApiError("notFound");
-    return { roadmap, courses: roadmap.courses.map((s) => courses.find((c) => c.slug === s)).filter((c) => c !== undefined) };
+    const pub = publicCourses();
+    return { roadmap, courses: roadmap.courses.map((s) => pub.find((c) => c.slug === s)).filter((c) => c !== undefined) };
   },
   async getTestimonials() {
     await wait(100);
@@ -74,22 +101,57 @@ export const api = {
   /** Live search: small delay, no throw. */
   async search(query: string, limit = 5) {
     await wait(120);
-    return searchCorpus(query, { courses, categories, instructors }, limit);
+    return searchCorpus(query, { courses: publicCourses(), categories: allCategories(), instructors: allInstructors() }, limit);
   },
 
   async login({ email, password }: LoginInput): Promise<User> {
     await wait();
-    const user = demoUsers.find((u) => u.email === email.toLowerCase());
-    if (!user || password !== DEMO_PASSWORD) throw new ApiError("invalidCredentials");
-    return user;
+    const account = findAccountByEmail(email);
+    if (!account || account.password !== password) throw new ApiError("invalidCredentials");
+    if (account.bannedAt) throw new ApiError("banned");
+    return toUser(account);
   },
-  async register({ name, email, role }: RegisterInput): Promise<User> {
+  async register({ name, email, password, role }: RegisterInput): Promise<User> {
     await wait();
-    if (demoUsers.some((u) => u.email === email.toLowerCase())) throw new ApiError("emailTaken");
-    return { id: `u-${Date.now()}`, name, email: email.toLowerCase(), role };
+    if (findAccountByEmail(email)) throw new ApiError("emailTaken");
+    const id = `u-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+    let instructorId: string | undefined;
+    updateDb((db) => {
+      if (role === "instructor") {
+        instructorId = uniqueSlug(name, [...allInstructors().map((i) => i.id), ...Object.keys(db.instructors)], "instructor");
+        db.instructors[instructorId] = {
+          id: instructorId, name: { en: name, ar: name },
+          headline: { en: "Instructor", ar: "مدرّب" },
+          bio: { en: "Instructor on KnowledgeWave.", ar: "مدرّب على KnowledgeWave." },
+          rating: 0, students: 0, courses: 0,
+        };
+      }
+      db.accounts[id] = { id, name, email: email.trim().toLowerCase(), password, role, instructorId, createdAt: timestamp() };
+    });
+    return toUser(readDb().accounts[id]);
   },
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- mock: Express will send the email
   async forgotPassword(email: string) {
     await wait();
+    void email; // mock: Express will send the reset email
+  },
+
+  /**
+   * Checked once per page load: has this account been banned, deleted or changed since sign-in?
+   * Returns the fresh user so role changes apply on the next load.
+   */
+  async checkSession(userId: string): Promise<{ status: "ok"; user: User } | { status: "gone" | "banned" }> {
+    const a = getAccount(userId);
+    if (!a || a.deletedAt) return { status: "gone" };
+    if (a.bannedAt) return { status: "banned" };
+    return { status: "ok", user: toUser(a) };
+  },
+
+  async changePassword(userId: string, current: string, next: string) {
+    await wait(400);
+    const a = getAccount(userId);
+    if (a && a.password !== current) throw new ApiError("invalidCredentials");
+    if (a) updateDb((db) => { db.accounts[userId].password = next; });
   },
 };
+
+export { listAccounts };

@@ -20,7 +20,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         <div aria-hidden className="absolute -end-24 -top-24 size-96 rounded-full bg-white/10 blur-2xl" />
         <div aria-hidden className="absolute -bottom-32 -start-20 size-96 rounded-full bg-white/10 blur-2xl" />
         <div className="relative max-w-md space-y-8">
-          <div className="inline-flex rounded-2xl bg-white p-3 text-primary"><Logo /></div>
+          <div className="inline-flex rounded-2xl bg-white p-3 text-primary [--primary:#164e88]"><Logo /></div>
           <h2 className="text-3xl font-extrabold leading-tight text-balance">{t("title")}</h2>
           <ul className="space-y-4">
             {(["one", "two", "three"] as const).map((k) => (

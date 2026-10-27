@@ -7,6 +7,8 @@ export const CategorySchema = z.object({
   description: LocalizedSchema,
   /** lucide-react icon name, resolved in the UI. */
   icon: z.string(),
+  /** Soft delete: admins can restore it from the audit log. */
+  deletedAt: z.string().optional(),
 });
 export type Category = z.infer<typeof CategorySchema>;
 
@@ -18,6 +20,7 @@ export const InstructorSchema = z.object({
   rating: z.number().min(0).max(5),
   students: z.number().int().nonnegative(),
   courses: z.number().int().nonnegative(),
+  deletedAt: z.string().optional(),
 });
 export type Instructor = z.infer<typeof InstructorSchema>;
 
@@ -28,6 +31,8 @@ export const LessonSchema = z.object({
   video: VideoSourceSchema,
   /** Free preview: playable on the public course page. */
   preview: z.boolean().default(false),
+  /** Poster frame (data URL) captured from an uploaded video. */
+  thumbnail: z.string().optional(),
 });
 export type Lesson = z.infer<typeof LessonSchema>;
 
@@ -37,6 +42,17 @@ export const SectionSchema = z.object({
   lessons: z.array(LessonSchema).min(1),
 });
 export type Section = z.infer<typeof SectionSchema>;
+
+export const QuizQuestionSchema = z.object({
+  id: z.string(),
+  q: LocalizedSchema,
+  options: z.array(LocalizedSchema).length(4),
+  answer: z.number().int().min(0).max(3),
+});
+export type QuizQuestion = z.infer<typeof QuizQuestionSchema>;
+
+export const CourseStatusSchema = z.enum(["draft", "published", "archived"]);
+export type CourseStatus = z.infer<typeof CourseStatusSchema>;
 
 export const CourseSchema = z.object({
   id: z.string(),
@@ -65,6 +81,11 @@ export const CourseSchema = z.object({
   featured: z.boolean().default(false),
   bestseller: z.boolean().default(false),
   sections: z.array(SectionSchema).min(1),
+  /** Only published courses are visible in the catalog. */
+  status: CourseStatusSchema.default("published"),
+  deletedAt: z.string().optional(),
+  /** Instructor-written quiz; when absent the category quiz bank is used. */
+  quiz: z.array(QuizQuestionSchema).optional(),
 });
 export type Course = z.infer<typeof CourseSchema>;
 

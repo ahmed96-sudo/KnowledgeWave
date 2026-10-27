@@ -21,7 +21,7 @@ export function ForgotForm() {
   if (sent) {
     return (
       <div className="space-y-5 rounded-3xl border bg-card p-8 text-center shadow-card" role="status">
-        <div className="mx-auto grid size-14 place-items-center rounded-full bg-success/15 text-success"><MailCheck className="size-7" /></div>
+        <div className="mx-auto grid size-14 place-items-center rounded-full bg-success/15 text-success-ink"><MailCheck className="size-7" /></div>
         <p className="font-semibold">{t("resetSent")}</p>
         <Link href="/login" className="inline-block text-sm font-semibold text-primary hover:underline">{t("backToLogin")}</Link>
       </div>
