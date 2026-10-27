@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* :root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+} */
+
+
+
+
+* {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #f9f9fb;
+  scroll-behavior: smooth;
+}
+.containe {
+  width: 85%;
+  /* height: 100%; */
+  margin: 0 auto;
+}
+.hamb {
+  cursor: pointer;
+  float: right;
+  padding: 40px 20px;
+  margin-left: auto;
+}
+.hamb-line {
+  background: #000;
+  display: block;
+  height: 2px;
+  position: relative;
+  width: 24px;
+}
+.hamb-line::before,
+.hamb-line::after{
+  background: #000;
+  content: '';
+  display: block;
+  height: 100%;
+  position: absolute;
+  transition: all .2s ease-out;
+  width: 100%;
+}
+.hamb-line::before{
+  top: 5px;
+}
+.hamb-line::after{
+  top: -5px;
+}
+.rot::after {
+  transform: rotate(-45deg);
+  top:0;
+}
+.rot::before {
+  transform: rotate(45deg);
+  top:0;
+}
+.rot {
+  background-color: transparent;
+}
+@media only screen and (min-width: 360px) and (max-width: 768px) {
+  .w95 {
+    width: 95%;
+  }
+  .w25 {
+    width: 25%;
+  }
+  .w75 {
+    width: 75%;
+  }
+  .w70 {
+    width: 70%;
+  }
+  .w30 {
+    width: 30%;
+  }
+  .w50 {
+    width: 50%;
+  }
+  .w150px {
+    width: 150px;
+  }
+  .l110px {
+    left: 110px;
+  }
+  .f11px {
+    font-size: 11px;
+  }
+  .flexrow {
+    flex-direction: row;
+    padding: 0;
+  }
+  .flexcol {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* KnowledgeWave tokens. Brand: blue #164E88, light blue #E5F0F1, off-white #f9f9fb. */
+:root {
+  --radius: 0.875rem;
+  --background: #f9f9fb;
+  --foreground: #0e1c2f;
+  --card: #ffffff;
+  --card-foreground: #0e1c2f;
+  --popover: #ffffff;
+  --popover-foreground: #0e1c2f;
+  --primary: #164e88;
+  --primary-foreground: #ffffff;
+  --secondary: #e5f0f1;
+  --secondary-foreground: #164e88;
+  --muted: #eef1f5;
+  --muted-foreground: #566679;
+  --accent: #e5f0f1;
+  --accent-foreground: #0f3a66;
+  --destructive: #d92d3a;
+  --success: #148a5b;
+  --warning: #c98a05;
+  --border: #e2e8f0;
+  --input: #d6dee8;
+  --ring: #3b82c4;
+  --brand-soft: #e5f0f1;
+  --shadow-card: 0 1px 2px rgb(14 28 47 / 0.04), 0 8px 24px -8px rgb(22 78 136 / 0.12);
+}
+
+.dark {
+  --background: #08111d;
+  --foreground: #e7eef7;
+  --card: #0f1b2c;
+  --card-foreground: #e7eef7;
+  --popover: #0f1b2c;
+  --popover-foreground: #e7eef7;
+  --primary: #5ea7ec;
+  --primary-foreground: #04182b;
+  --secondary: #14273d;
+  --secondary-foreground: #bfdcf7;
+  --muted: #14202f;
+  --muted-foreground: #93a3b8;
+  --accent: #17304b;
+  --accent-foreground: #d4e8fb;
+  --destructive: #f0606b;
+  --success: #3cc38a;
+  --warning: #e2ad3b;
+  --border: #1c2c40;
+  --input: #243750;
+  --ring: #5ea7ec;
+  --brand-soft: #14273d;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-soft: var(--brand-soft);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+  --radius-3xl: calc(var(--radius) + 18px);
+  --shadow-card: var(--shadow-card);
+  --font-sans: var(--font-latin), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+  /* Arabic: put the Arabic face first and loosen line-height for the script. */
+  :lang(ar) body {
+    font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+    line-height: 1.75;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Reusable layout helpers. */
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+/* Directional icons mirror under RTL. */
+@utility rtl-flip {
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    transform: scaleX(-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

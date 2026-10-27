@@ -1,0 +1,494 @@
+{
+  "meta": {
+    "title": "KnowledgeWave | Learn better, together",
+    "description": "Take high-quality online courses from expert instructors, follow guided roadmaps and build skills that matter. In English and Arabic."
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "switchLanguage": "Switch language"
+  },
+  "theme": {
+    "label": "Change theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "menu": "Open menu",
+    "home": "Home",
+    "courses": "Courses",
+    "roadmaps": "Roadmaps",
+    "instructors": "Instructors",
+    "pricing": "Pricing",
+    "about": "About us",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "login": "Log in",
+    "getStarted": "Get started",
+    "account": "Account menu",
+    "dashboard": "Dashboard",
+    "logout": "Log out",
+    "signedOut": "You have been signed out",
+    "roles": {
+      "student": "Student",
+      "instructor": "Instructor",
+      "admin": "Administrator"
+    }
+  },
+  "search": {
+    "placeholder": "Search courses, topics, instructors…",
+    "label": "Search the catalog",
+    "category": "Category",
+    "seeAll": "See all results for “{query}”",
+    "noResults": "No matches for “{query}”",
+    "recent": "Recent searches",
+    "clear": "Clear"
+  },
+  "cart": {
+    "open": "Open cart, {count, plural, =0 {empty} one {1 item} other {# items}}",
+    "title": "Your cart",
+    "empty": "Your cart is empty. Find a course you love!",
+    "free": "Free",
+    "remove": "Remove from cart",
+    "total": "Total",
+    "checkout": "Checkout",
+    "checkoutSoon": "Checkout opens in the next build phase."
+  },
+  "palette": {
+    "title": "Command palette",
+    "description": "Search pages, courses and actions",
+    "placeholder": "Type a command or search…",
+    "empty": "Nothing found.",
+    "courses": "Courses",
+    "categories": "Categories",
+    "instructors": "Instructors",
+    "recent": "Recent searches",
+    "pages": "Pages",
+    "actions": "Actions",
+    "toggleTheme": "Toggle light / dark theme",
+    "switchLanguage": "Switch language (English / العربية)"
+  },
+  "footer": {
+    "learn": "Learn",
+    "company": "Company",
+    "tagline": "High-quality online courses from the best instructors, in English and Arabic.",
+    "stayInformed": "Stay informed",
+    "newsletterText": "Get new courses and learning tips in your inbox.",
+    "emailPlaceholder": "Your email address",
+    "subscribe": "Subscribe",
+    "subscribed": "Thanks for subscribing!",
+    "rights": "All rights reserved.",
+    "demoNote": "Demo project: payments and accounts are simulated."
+  },
+  "errors": {
+    "invalidEmail": "Enter a valid email address.",
+    "passwordShort": "Password must be at least 6 characters.",
+    "passwordShort8": "Password must be at least 8 characters.",
+    "nameShort": "Enter your full name.",
+    "messageShort": "Your message is a bit short (10+ characters).",
+    "invalidCredentials": "Incorrect email or password.",
+    "emailTaken": "An account with this email already exists.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Your e-learning partner",
+      "title": "You <mark>learn</mark> better when we are together",
+      "subtitle": "Take high-quality online courses from the best instructors around the world and develop your skills at your own pace.",
+      "cta": "Get started",
+      "discover": "Discover courses",
+      "rating": "average course rating",
+      "imageAlt": "A smiling learner with arms crossed",
+      "happyStudents": "Our happy students",
+      "onlineUsers": "200K+ online users"
+    },
+    "stats": {
+      "title": "Trusted by learners around the world",
+      "learners": "Active learners",
+      "courses": "Courses",
+      "instructors": "Expert instructors",
+      "rating": "Average rating"
+    },
+    "about": {
+      "title": "Welcome to the KnowledgeWave e-learning centre",
+      "body": "We guide you to the best online courses, e-learning advice and resources for education and training, all in one clean, friendly place.",
+      "link": "Know more",
+      "imageAlt": "A bright study desk with a computer",
+      "rating": "Students rating",
+      "ratingSub": "Based on 100K+ reviews"
+    },
+    "categories": {
+      "title": "Our top categories",
+      "description": "Explore subjects taught by experienced instructors and start with what interests you most.",
+      "courses": "{count, plural, one {# course} other {# courses}}"
+    },
+    "popular": {
+      "title": "Most popular courses",
+      "viewAll": "View all courses",
+      "previous": "Previous courses",
+      "next": "Next courses",
+      "description": "The courses our learners love most. Scroll through or view them all."
+    },
+    "recommended": {
+      "title": "Top picks to get you started",
+      "description": "Highly rated courses our learners love.",
+      "titlePersonal": "Recommended for you",
+      "descriptionPersonal": "Based on the subjects you have been exploring."
+    },
+    "roadmaps": {
+      "title": "Follow a learning roadmap",
+      "description": "Not sure where to start? Pick a path and we will line up the courses in the right order.",
+      "steps": "{count, plural, one {# course} other {# courses}}"
+    },
+    "features": {
+      "title": "Learn with confidence, every step of the way",
+      "description": "Everything you need to stay motivated, supported and moving forward.",
+      "secure": {
+        "title": "Safe & secured",
+        "body": "Your account and progress are protected at every step."
+      },
+      "experts": {
+        "title": "Highly expert instructors",
+        "body": "Learn from practitioners who teach what they do."
+      },
+      "bilingual": {
+        "title": "English & Arabic",
+        "body": "Switch language any time, with full right-to-left support."
+      },
+      "anywhere": {
+        "title": "Learn anywhere",
+        "body": "Watch on any device and pick up exactly where you left off."
+      },
+      "game": {
+        "level": "Level",
+        "streak": "12-day streak",
+        "xp": "Experience",
+        "badge1": "First course",
+        "badge2": "Fast learner",
+        "badge3": "Top reviewer"
+      }
+    },
+    "testimonials": {
+      "title": "Our trusted learners",
+      "description": "Hear from people who built new skills with KnowledgeWave.",
+      "previous": "Previous testimonial",
+      "next": "Next testimonial"
+    },
+    "cta": {
+      "title": "Ready to start learning?",
+      "body": "Join for free, pick a roadmap and take your first lesson today.",
+      "primary": "Create free account",
+      "secondary": "Browse courses"
+    }
+  },
+  "course": {
+    "bestseller": "Bestseller",
+    "hoursShort": "{count}h",
+    "free": "Free",
+    "addToCart": "Add to cart",
+    "enrollFree": "Enroll for free",
+    "inCart": "In your cart",
+    "addedToCart": "Added to your cart",
+    "off": "{percent}% off",
+    "includes": {
+      "hours": "{count}+ hours of video",
+      "lifetime": "Full lifetime access",
+      "devices": "Watch on mobile and desktop",
+      "certificate": "Certificate of completion"
+    },
+    "notFound": "We couldn’t find that course",
+    "backToCourses": "Back to all courses",
+    "breadcrumb": "Courses",
+    "languages": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "students": "{count} students",
+    "updated": "Updated {date}",
+    "by": "Created by",
+    "previewing": "Previewing: {lesson}",
+    "previewHint": "Watch a free preview",
+    "credit": "Video by {channel} on YouTube",
+    "whatYoullLearn": "What you’ll learn",
+    "curriculum": "Curriculum",
+    "curriculumMeta": "{sections} sections · {lessons} lessons · {hours}h total",
+    "lessonsCount": "{count, plural, one {# lesson} other {# lessons}}",
+    "preview": "Preview",
+    "requirements": "Requirements",
+    "description": "Description",
+    "instructor": "Your instructor",
+    "coursesCount": "{count, plural, one {# course} other {# courses}}",
+    "reviews": "Learner reviews",
+    "basedOn": "Based on {count} ratings",
+    "related": "Related courses"
+  },
+  "catalog": {
+    "title": "All courses",
+    "subtitle": "Search and filter to find the right course for your goals.",
+    "category": "Category",
+    "level": "Level",
+    "language": "Language",
+    "price": "Price",
+    "rating": "Rating",
+    "filters": "Filters",
+    "clear": "Clear all",
+    "results": "{count, plural, =0 {No courses found} one {# course} other {# courses}}",
+    "sortBy": "Sort by",
+    "view": "Layout",
+    "views": {
+      "grid": "Grid view",
+      "list": "List view"
+    },
+    "remove": "Remove filter",
+    "emptyTitle": "No courses match your filters",
+    "emptyBody": "Try removing a filter or searching for something different.",
+    "pagination": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "languages": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "prices": {
+      "all": "All",
+      "free": "Free",
+      "paid": "Paid"
+    },
+    "sorts": {
+      "popular": "Most popular",
+      "rating": "Highest rated",
+      "newest": "Newest",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low"
+    }
+  },
+  "instructors": {
+    "title": "Our instructors",
+    "subtitle": "Learn from practitioners who love to teach.",
+    "courses": "{count, plural, one {# course} other {# courses}}",
+    "students": "{count} students",
+    "notFound": "We couldn’t find that instructor",
+    "back": "Back to instructors",
+    "theirCourses": "Courses by this instructor",
+    "noCourses": "No published courses yet"
+  },
+  "roadmaps": {
+    "title": "Learning roadmaps",
+    "subtitle": "Guided paths that take you from the basics to real skills, one course at a time.",
+    "steps": "{count, plural, one {# course} other {# courses}}",
+    "view": "View roadmap",
+    "hours": "~{count} hours",
+    "start": "Start this roadmap",
+    "notFound": "We couldn’t find that roadmap"
+  },
+  "pricing": {
+    "title": "Simple, flexible pricing",
+    "subtitle": "Buy courses one by one, or subscribe for unlimited learning.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "save": "Save 20%",
+    "perMonth": "/ month",
+    "popular": "Most popular",
+    "note": "Demo project: no real payments are processed.",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "description": "Start exploring at no cost.",
+        "cta": "Start for free",
+        "features": [
+          "Access to free courses",
+          "Course previews",
+          "Progress tracking",
+          "Community Q&A"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Unlimited learning for individuals.",
+        "cta": "Go Pro",
+        "features": [
+          "All courses included",
+          "Certificates of completion",
+          "Downloadable resources",
+          "Learning roadmaps",
+          "Priority support"
+        ]
+      },
+      "team": {
+        "name": "Team",
+        "description": "For teams that learn together.",
+        "cta": "Contact sales",
+        "features": [
+          "Everything in Pro",
+          "Up to 25 members",
+          "Team progress reports",
+          "Custom learning paths",
+          "Dedicated manager"
+        ]
+      }
+    }
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "subtitle": "Quick answers to the things people ask most.",
+    "items": [
+      {
+        "q": "How do the courses work?",
+        "a": "Each course is made of short video lessons grouped into sections. Learn at your own pace and your progress is saved automatically."
+      },
+      {
+        "q": "Do I get a certificate?",
+        "a": "Yes. Finish all the lessons of a course and you can download a certificate of completion."
+      },
+      {
+        "q": "Can I learn in Arabic?",
+        "a": "Absolutely. The whole platform works in English and Arabic, with right-to-left layout, and the catalog includes Arabic-language courses."
+      },
+      {
+        "q": "What devices can I use?",
+        "a": "KnowledgeWave works on phones, tablets and computers. Resume exactly where you left off on any device."
+      },
+      {
+        "q": "Can I teach on KnowledgeWave?",
+        "a": "Yes. Create an instructor account, build a course with our course builder, upload your own videos and publish when you are ready."
+      },
+      {
+        "q": "Is this a real product?",
+        "a": "This is a demo project built to showcase the front end. Accounts, payments and uploads are simulated in your browser."
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact us",
+    "subtitle": "Questions, feedback or ideas? We would love to hear from you.",
+    "name": "Full name",
+    "email": "Email address",
+    "message": "Message",
+    "send": "Send message",
+    "sending": "Sending…",
+    "sent": "Thanks! Your message has been sent.",
+    "info": {
+      "email": {
+        "title": "Email",
+        "body": "hello@knowledgewave.dev"
+      },
+      "hours": {
+        "title": "Support hours",
+        "body": "Sunday to Thursday, 9:00 – 17:00"
+      },
+      "location": {
+        "title": "Location",
+        "body": "Online, learners worldwide"
+      }
+    }
+  },
+  "about": {
+    "title": "About KnowledgeWave",
+    "subtitle": "We believe great learning should be clear, flexible and open to everyone.",
+    "missionTitle": "Our mission",
+    "mission": "KnowledgeWave brings high-quality courses, guided roadmaps and a motivating learning experience together in one place, in English and Arabic, so anyone can build skills that matter.",
+    "values": {
+      "quality": {
+        "title": "Quality first",
+        "body": "Courses from experienced instructors that teach real skills."
+      },
+      "access": {
+        "title": "Open to all",
+        "body": "Learn in your language, on your device, at your pace."
+      },
+      "community": {
+        "title": "Learning together",
+        "body": "Reviews, Q&A and shared progress keep you motivated."
+      },
+      "clarity": {
+        "title": "Clear by design",
+        "body": "A calm, simple interface that gets out of the way."
+      }
+    }
+  },
+  "auth": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "email": "Email address",
+    "password": "Password",
+    "name": "Full name",
+    "login": "Log in",
+    "register": "Sign up",
+    "forgot": "Forgot password?",
+    "signingIn": "Signing in…",
+    "welcomeBack": "Welcome back, {name}!",
+    "demoTitle": "Try a demo account",
+    "demoRoles": {
+      "student": "Student",
+      "instructor": "Instructor",
+      "admin": "Admin"
+    },
+    "demoHint": "Choose a role to fill the form. The password is {password}.",
+    "noAccount": "New here?",
+    "haveAccount": "Already have an account?",
+    "accountCreated": "Account created. Welcome aboard!",
+    "iAm": "I want to join as",
+    "roles": {
+      "student": "Student",
+      "instructor": "Instructor"
+    },
+    "createAccount": "Create account",
+    "creating": "Creating account…",
+    "resetSent": "If an account exists for that email, a reset link is on its way.",
+    "backToLogin": "Back to log in",
+    "sending": "Sending…",
+    "sendReset": "Send reset link",
+    "pages": {
+      "login": {
+        "title": "Welcome back",
+        "subtitle": "Log in to continue learning."
+      },
+      "register": {
+        "title": "Create your account",
+        "subtitle": "Join KnowledgeWave and start learning today."
+      },
+      "forgot": {
+        "title": "Reset your password",
+        "subtitle": "Enter your email and we will send you a reset link."
+      }
+    },
+    "panel": {
+      "title": "Learn better, together.",
+      "one": "Courses from expert instructors",
+      "two": "Guided roadmaps and progress tracking",
+      "three": "English and Arabic, on any device"
+    }
+  },
+  "notFound": {
+    "title": "This page can’t be found",
+    "body": "The link may be broken or the page may have moved. Let’s get you back on track.",
+    "home": "Back to home",
+    "browse": "Browse courses"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}!",
+    "welcomeGeneric": "Welcome!",
+    "role": {
+      "student": "Student account",
+      "instructor": "Instructor account",
+      "admin": "Administrator account"
+    },
+    "soon": "Your personal dashboard is coming in the next build phase.",
+    "browse": "Browse courses"
+  },
+  "player": {
+    "unavailable": "This video isn’t available yet.",
+    "play": "Play video: {title}"
+  }
+}

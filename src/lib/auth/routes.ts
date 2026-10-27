@@ -1,0 +1,43 @@
+import { routing } from "@/i18n/routing";
+
+export type Role = "student" | "instructor" | "admin";
+
+export const SESSION_COOKIE = "kw_session";
+
+/** Remove the leading `/en` or `/ar` from a pathname. */
+export function stripLocale(pathname: string): string {
+  const [, first, ...rest] = pathname.split("/");
+  if ((routing.locales as readonly string[]).includes(first)) {
+    return "/" + rest.join("/");
+  }
+  return pathname;
+}
+
+const AUTH_PAGES = ["/login", "/register", "/forgot-password"];
+const STUDENT_PREFIXES = ["/dashboard", "/my-courses", "/learn", "/checkout", "/orders", "/certificates", "/wishlist", "/profile", "/notifications"];
+
+const startsWithAny = (path: string, prefixes: string[]) =>
+  prefixes.some((p) => path === p || path.startsWith(p + "/"));
+
+/**
+ * Pure routing rule used by the proxy. Returns a locale-less path to redirect to, or null.
+ * UX only: the Express API must enforce access on every request.
+ * ponytail: the mock cookie holds the role; a real httpOnly session cookie can't be read here,
+ * so the proxy would only check that it exists and /me would supply the role.
+ */
+export function resolveAuthRedirect(pathname: string, role: Role | null): string | null {
+  const path = stripLocale(pathname);
+
+  if (startsWithAny(path, AUTH_PAGES)) return role ? "/dashboard" : null;
+
+  const needsLogin =
+    startsWithAny(path, STUDENT_PREFIXES) ||
+    startsWithAny(path, ["/instructor"]) ||
+    startsWithAny(path, ["/admin"]);
+  if (needsLogin && !role) return `/login?next=${encodeURIComponent(path)}`;
+
+  if (startsWithAny(path, ["/admin"]) && role !== "admin") return "/";
+  if (startsWithAny(path, ["/instructor"]) && role !== "instructor" && role !== "admin") return "/";
+
+  return null;
+}
