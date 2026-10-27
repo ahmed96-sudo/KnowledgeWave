@@ -1,0 +1,47 @@
+import type { Instructor } from "@/lib/schemas";
+
+const i = (
+  id: string, en: string, ar: string, headEn: string, headAr: string,
+  bioEn: string, bioAr: string, rating: number, students: number, courses: number,
+): Instructor => ({
+  id, name: { en, ar }, headline: { en: headEn, ar: headAr }, bio: { en: bioEn, ar: bioAr }, rating, students, courses,
+});
+
+export const instructors: Instructor[] = [
+  i("omar-haddad", "Omar Haddad", "عمر حداد", "Senior Full-Stack Engineer", "مهندس برمجيات أول (Full-Stack)",
+    "Omar has shipped products for startups and enterprises for over a decade and loves turning complex ideas into simple lessons.",
+    "أطلق عمر منتجات لشركات ناشئة وكبرى لأكثر من عشر سنوات، ويحب تحويل الأفكار المعقدة إلى دروس بسيطة.", 4.8, 48200, 3),
+  i("layla-mansour", "Layla Mansour", "ليلى منصور", "Product Designer", "مصممة منتجات",
+    "Layla designs digital products used by millions and teaches the craft behind clear, human interfaces.",
+    "تصمم ليلى منتجات رقمية يستخدمها الملايين، وتشارك الحرفة وراء الواجهات الواضحة والإنسانية.", 4.9, 36500, 2),
+  i("daniel-brooks", "Daniel Brooks", "دانيال بروكس", "Computer Science Lecturer", "محاضر علوم الحاسب",
+    "A university lecturer who makes algorithms and core CS ideas approachable for everyone.",
+    "محاضر جامعي يجعل الخوارزميات وأساسيات علوم الحاسب في متناول الجميع.", 4.7, 52100, 3),
+  i("sara-al-khatib", "Sara Al-Khatib", "سارة الخطيب", "Data Scientist", "عالمة بيانات",
+    "Sara builds data products and mentors analysts moving into machine learning.",
+    "تبني سارة منتجات بيانات وتوجّه المحللين نحو تعلّم الآلة.", 4.8, 41900, 3),
+  i("marcus-reed", "Marcus Reed", "ماركوس ريد", "Startup Founder & Advisor", "مؤسس شركات ناشئة ومستشار",
+    "Marcus has founded three companies and advises early-stage founders on strategy and finance.",
+    "أسّس ماركوس ثلاث شركات ويقدّم الاستشارات لرواد الأعمال في مراحلهم الأولى حول الاستراتيجية والمالية.", 4.6, 29700, 2),
+  i("nadia-farouk", "Nadia Farouk", "نادية فاروق", "Digital Marketing Strategist", "خبيرة استراتيجيات التسويق الرقمي",
+    "Nadia has grown brands across search, social and email, and teaches what actually moves the numbers.",
+    "نمّت نادية علامات تجارية عبر البحث والتواصل الاجتماعي والبريد، وتعلّم ما يحرّك الأرقام فعلاً.", 4.7, 33800, 3),
+  i("yusuf-karim", "Yusuf Karim", "يوسف كريم", "Backend Engineer", "مهندس باك إند",
+    "Yusuf designs APIs and services at scale and enjoys teaching clean, testable backend code.",
+    "يصمم يوسف واجهات برمجية وخدمات واسعة النطاق، ويستمتع بتعليم كتابة كود باك إند نظيف وقابل للاختبار.", 4.8, 27400, 1),
+  i("emily-carter", "Emily Carter", "إيميلي كارتر", "Illustrator & Art Teacher", "رسّامة ومعلمة فنون",
+    "Emily is a working illustrator who teaches drawing fundamentals to complete beginners.",
+    "رسامة محترفة تعلّم أساسيات الرسم للمبتدئين تماماً.", 4.9, 22600, 1),
+  i("hassan-ibrahim", "Hassan Ibrahim", "حسن إبراهيم", "Sales Coach", "مدرّب مبيعات",
+    "Hassan coaches sales teams on discovery, objection handling and closing with confidence.",
+    "يدرّب حسن فرق المبيعات على اكتشاف الاحتياج والتعامل مع الاعتراضات وإغلاق الصفقات بثقة.", 4.6, 18900, 1),
+  i("mona-salem", "Mona Salem", "منى سالم", "Learning Coach", "مدربة تعلّم",
+    "Mona helps people learn faster with evidence-based study methods and sustainable habits.",
+    "تساعد منى الناس على التعلّم بشكل أسرع عبر أساليب دراسة مبنية على الأدلة وعادات مستدامة.", 4.8, 38400, 3),
+  i("lucas-meyer", "Lucas Meyer", "لوكاس ماير", "Photographer & Educator", "مصوّر ومعلّم",
+    "Lucas has photographed for magazines and teaches the camera craft in plain language.",
+    "صوّر لوكاس لمجلات مرموقة ويشرح فنّ التصوير بلغة بسيطة.", 4.7, 25100, 2),
+  i("rania-youssef", "Rania Youssef", "رانيا يوسف", "Business & Finance Analyst", "محللة أعمال ومالية",
+    "Rania explains finance, economics and project delivery without the jargon.",
+    "تشرح رانيا المالية والاقتصاد وإدارة المشاريع بدون تعقيد.", 4.7, 21300, 2),
+];
