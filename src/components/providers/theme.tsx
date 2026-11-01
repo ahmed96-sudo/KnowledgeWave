@@ -7,7 +7,7 @@ export const THEME_KEY = "kw-theme";
 
 /**
  * Tiny theme provider (replaces next-themes, whose inline <script> triggers a React 19 warning).
- * The first paint is handled by THEME_INIT_SCRIPT, loaded with next/script in the root layout.
+ * The first paint is handled by THEME_INIT_SCRIPT, rendered by <ThemeScript /> (theme-script.tsx) in the root layout.
  */
 export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}")||"light";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var e=document.documentElement;e.classList.toggle("dark",d);e.style.colorScheme=d?"dark":"light"}catch(_){}})()`;
 
