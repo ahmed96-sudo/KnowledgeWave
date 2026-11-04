@@ -17,6 +17,14 @@ test.describe("access control", () => {
     }
   });
 
+  test("only instructors and admins get a My learning item in the account menu", async ({ page }) => {
+    await signInAs(page, "student");
+    await open(page, "/en/dashboard");
+    await page.getByRole("button", { name: /Account menu/ }).click();
+    await expect(page.getByRole("menuitem", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "My learning" })).toHaveCount(0);
+  });
+
   test("logged-in users are sent away from the login page", async ({ page }) => {
     await signInAs(page, "student");
     await page.goto("/en/login");

@@ -28,6 +28,7 @@
     "getStarted": "Get started",
     "account": "Account menu",
     "dashboard": "Dashboard",
+    "learning": "My learning",
     "logout": "Log out",
     "signedOut": "You have been signed out",
     "roles": {
@@ -908,8 +909,7 @@
       "courses": "My courses",
       "students": "Students",
       "questions": "Questions",
-      "analytics": "Analytics",
-      "learning": "My learning"
+      "analytics": "Analytics"
     },
     "dashboard": {
       "hello": "Hi {name}, here is how your courses are doing",

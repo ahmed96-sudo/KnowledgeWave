@@ -29,11 +29,11 @@ export function RequireRole({ roles, children }: { roles: ("student" | "instruct
 }
 
 /** Sidebar on desktop, scrollable tab bar on phones, around a role-protected area. */
-export function AreaShell({ items, label, roles, extra, children }: { items: NavItem[]; label: string; roles: ("student" | "instructor" | "admin")[]; extra?: NavItem[]; children: React.ReactNode }) {
+export function AreaShell({ items, label, roles, children }: { items: NavItem[]; label: string; roles: ("student" | "instructor" | "admin")[]; children: React.ReactNode }) {
   const pathname = usePathname();
   const active = (i: NavItem) => (i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(i.href + "/"));
-  const link = (i: NavItem, muted = false) => {
-    const on = !muted && active(i);
+  const link = (i: NavItem) => {
+    const on = active(i);
     return (
       <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined}
         className={cn("flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors", on ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
@@ -48,7 +48,6 @@ export function AreaShell({ items, label, roles, extra, children }: { items: Nav
         <aside className="min-w-0 print:hidden lg:sticky lg:top-24 lg:self-start">
           <nav aria-label={label} className="flex gap-1 overflow-x-auto pb-2 [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden">
             {items.map((i) => link(i))}
-            {extra && <><span className="mx-2 hidden h-px bg-border lg:my-2 lg:block" />{extra.map((i) => link(i, true))}</>}
           </nav>
         </aside>
         <div className="min-w-0">{children}</div>
