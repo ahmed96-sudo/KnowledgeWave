@@ -28,6 +28,7 @@
     "getStarted": "ابدأ الآن",
     "account": "قائمة الحساب",
     "dashboard": "لوحة التحكم",
+    "learning": "تعلّمي",
     "logout": "تسجيل الخروج",
     "signedOut": "تم تسجيل خروجك",
     "roles": {
@@ -908,8 +909,7 @@
       "courses": "دوراتي",
       "students": "الطلاب",
       "questions": "الأسئلة",
-      "analytics": "التحليلات",
-      "learning": "تعلّمي"
+      "analytics": "التحليلات"
     },
     "dashboard": {
       "hello": "أهلاً {name}، هكذا تسير دوراتك",

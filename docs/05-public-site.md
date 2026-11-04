@@ -15,7 +15,7 @@ Routes live in `src/app/[locale]/(site)/`; each page file is a few lines that re
 | `command-palette.tsx` | `⌘K` / `Ctrl+K` palette built with `cmdk`: pages, actions (switch language, theme) and live search results. Uses a controlled value so Enter picks the first result even right after typing. State lives in `stores/ui.ts`. |
 | `mini-cart.tsx` | Dropdown cart in the header, reading the `cart` store and `api.getCoursesBySlugs`. |
 | `notification-bell.tsx` | Unread count and the latest notifications (signed-in only). |
-| `user-menu.tsx` | Avatar dropdown: area links by role, profile, sign out. Sign out calls `markSignOut()` first (see `03-auth-and-roles.md`). |
+| `user-menu.tsx` | Avatar dropdown: Dashboard (sends each role to its own area), "My learning" (instructors and admins only, since their dashboard is not the learner area), and sign out. Sign out calls `markSignOut()` first (see `03-auth-and-roles.md`). |
 | `locale-switcher.tsx`, `theme-toggle.tsx` | Language and theme controls. |
 | `newsletter-form.tsx` | Email-only form reusing `ForgotSchema`; nothing is sent. |
 

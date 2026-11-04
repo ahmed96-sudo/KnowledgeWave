@@ -33,6 +33,14 @@ test.describe("instructor dashboard and lists", () => {
     await expect(page.getByRole("heading", { name: "Recent reviews" })).toBeVisible();
   });
 
+  test("the instructor sidebar holds only instructor tools; learning is reached from the account menu", async ({ page }) => {
+    await open(page, "/en/instructor");
+    await expect(page.getByRole("navigation", { name: "Instructor menu" }).getByRole("link", { name: "My learning" })).toHaveCount(0);
+    await page.getByRole("button", { name: /Account menu/ }).click();
+    await page.getByRole("menuitem", { name: "My learning" }).click();
+    await expect(page).toHaveURL(/\/en\/my-courses$/);
+  });
+
   test("lists own courses with statuses", async ({ page }) => {
     await open(page, "/en/instructor/courses");
     await expect(page.getByTestId("course-row")).toHaveCount(2);
