@@ -160,6 +160,28 @@ After the change, `grep -rnE "@/lib/(db|data/|mock-data|storage)" src/components
 
 ---
 
+### 6a. Idempotency keys (frontend half; do not skip)
+
+The backend implements `Idempotency-Key` handling (`BACKEND_SPEC.md` §2.6). The frontend currently sends **no keys**, and the mock does not need them, so this is new work for the connection session. Until it is done, a retry, a double submit across two tabs or a timeout-and-retry can create duplicate orders, quiz attempts or courses, and can double-count watch time.
+
+What to build:
+
+1. **`http/client.ts`**: accept `{ idempotencyKey?: string }` in the request options and send it as the `Idempotency-Key` header. Retry a failed mutation (network error or `5xx`) only when a key was given, and always reuse the same key for the retry. Treat `409 requestInProgress` as "wait ~1 s and retry with the same key"; surface `422 idempotencyKeyReuse` as a developer error.
+2. **A small hook**, e.g. `lib/api/use-idempotency-key.ts`: `useIdempotencyKey()` returns `{ key, reset }`. It creates `crypto.randomUUID()` lazily once per user *intention* and keeps it in a ref; call `reset()` after the action succeeds or when its inputs change (different cart, different quiz run). Never generate the key inside the click handler on every click.
+3. **Wire it into these call sites** (all reached through `useAction` / `useCatalogAction`; thread the key down through the api function's options so signatures stay compatible):
+
+| Call site | When the key is created / reset |
+| --- | --- |
+| `components/checkout/checkout-page.tsx` → `studentApi.checkout` (**required**) | Created when the form is first submitted; reset on success, or when the cart contents or coupon change. Keep it across a declined card **only if** the same cart is retried, since the backend returns the stored decline for the same key (so after a decline, reset the key so the user can try a different card) |
+| `components/player/quiz-page.tsx` → `studentApi.submitQuiz` | Created in `start()`; reset on the next `start()`. Both the manual submit and the timer's auto-submit must use the same key, which also prevents the double-fire between them |
+| `components/player/player-page.tsx` → `studentApi.savePosition` | One key per flush (each flush is its own intention) |
+| `components/instructor/course-builder.tsx` → `instructorApi.saveCourse` for **new** courses | Created when the builder opens; reset after a successful create |
+| `components/player/notes-panel.tsx`, `qa-panel.tsx` | One key per draft; reset after the item is posted |
+| Admin refunds | Optional |
+
+4. **Also guard the unguarded triggers:** the `M` shortcut and the end-of-video auto-complete in `player-page.tsx` do not check `complete.isPending`; the quiz timer path in `quiz-page.tsx` has no in-flight flag. Add the in-flight check as well as the key.
+5. **Tests:** unit-test the hook (stable until reset), and an http-layer test that a retried mutation re-sends the identical key. In Playwright (http mode), double-click Pay and assert exactly one order exists.
+
 ## 7. Tests when connected
 
 ### Unit tests (Vitest)
@@ -190,6 +212,7 @@ Acceptance: the whole suite (95 tests) passes in both modes.
 5. [ ] **Learner**: `getData`, `enroll`, `completeLesson`, `savePosition`, notes, wishlist, notifications, review, profile, settings; leaderboard; Q&A.
 6. [ ] **Quiz**: `useQuiz`, `quiz-page.tsx` review from `result.correct`.
 7. [ ] **Commerce**: coupon store + validate, checkout, orders.
+7b. [ ] **Idempotency keys (§6a)**: client option, `useIdempotencyKey`, checkout/quiz/progress/course-create/notes wiring, in-flight guards, tests.
 8. [ ] **Instructor**: courses, builder save (send the `Draft`), status/delete, dashboard, students, questions, analytics (date conversion, remove demo notes).
 9. [ ] **Uploads/playback**: 3-step upload, stream URLs.
 10. [ ] **Admin**: all pages; replace `allCourses()` usages; act-as calls; audit revert with `conflict`.
@@ -201,6 +224,7 @@ Acceptance: the whole suite (95 tests) passes in both modes.
 - `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` in **mock** mode and in **http** mode.
 - `grep -rnE "@/lib/(db|data/|mock-data|storage)" src/components src/app src/stores` shows only the allowed leftovers.
 - Manual: ban a user in the admin area → their next page load signs them out; promote a student to instructor → area appears on next load; act as a student → banner, `/admin` still reachable, exit works; buy a course with `4242 4242 4242 4242`, decline with `4000 0000 0000 0002`; complete all lessons → certificate + quiz unlocks; upload a 50 MB MP4 and a >500 MB file (rejected); revert and redo an admin change; conflict dialog appears when data changed since.
+- Idempotency (§6a): double-clicking Pay, or replaying the checkout request with the same key, produces exactly one order; a retried progress save does not double-count watch time; the quiz timer firing together with a manual submit creates one attempt.
 - Arabic (`/ar`) renders RTL everywhere with real data.
 - Lighthouse on `/en` and `/en/courses` stays ≥ 90 on desktop.
 

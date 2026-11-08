@@ -23,10 +23,6 @@ function StoreHydration() {
   return null;
 }
 
-/**
- * Runs once per page load after the session is restored: a banned or deleted account is signed out,
- * and role/name changes made by an admin are picked up. This is how "bans apply on the next page load" works.
- */
 /** Cached data can differ per viewer (drafts, enrollments), so drop it when the signed-in user changes. */
 function ResetCacheOnUserChange() {
   const qc = useQueryClient();
@@ -39,6 +35,10 @@ function ResetCacheOnUserChange() {
   return null;
 }
 
+/**
+ * Runs once per page load after the session is restored: a banned or deleted account is signed out,
+ * and role/name changes made by an admin are picked up. This is how "bans apply on the next page load" works.
+ */
 function SessionGuard() {
   const ready = useSessionReady();
   const t = useTranslations("errors");

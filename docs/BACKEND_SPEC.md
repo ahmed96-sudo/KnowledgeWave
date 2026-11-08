@@ -77,6 +77,8 @@ Every error response:
 | `cardDeclined` | 402 | Checkout with the decline test number |
 | `invalid` | 422 | Any other business-rule failure (e.g. refund an already refunded order) |
 | `validation` | 422 | Zod body/query failure; put Zod issues in `details` (`{ path, message }[]`) |
+| `idempotencyKeyReuse` | 422 | An `Idempotency-Key` was reused with a different request body or path (§2.6) |
+| `requestInProgress` | 409 | A request with the same `Idempotency-Key` is still being processed (§2.6) |
 
 ### 2.4 "Acting as"
 
@@ -93,6 +95,40 @@ An admin can impersonate another user. Server-side model:
 ### 2.5 Visibility rules (apply to every read)
 
 A course is **public** when `status = "published"` and `deletedAt IS NULL`. A non-public, non-deleted course may still be read by: an admin (real or acting), the owning instructor (`user.instructorId === course.instructorId`), and any learner enrolled in it. Everyone else gets `notFound`. Soft-deleted courses are excluded from every list except the admin "deleted" view, but **enrolled learners keep access** to a soft-deleted course in the player (`GET /courses/:slug` still resolves for them).
+
+### 2.6 Idempotency keys (required work)
+
+Network retries, double-clicks, two open tabs and flaky connections make clients send the same request more than once. For requests that **create something or move money**, the server must make a repeat harmless. The mechanism is the standard `Idempotency-Key` request header.
+
+**Client contract.** The frontend generates one random key (a UUID) per *user intention* (one checkout attempt, one quiz run, one "create course" action) and sends it as `Idempotency-Key: <uuid>`. A retry of the same intention re-sends the **same** key; a genuinely new action gets a new key. (The frontend half is described in `CONNECT_BACKEND.md` §6a; the mock has no keys today, so the frontend work is still to do. See §12 for the reminder this session must give the user.)
+
+**Server behaviour** (implement as middleware, applied to the endpoints below):
+
+1. Scope keys per user: the unique identity is `(user_id, key)`. Never share keys across users.
+2. First time a key is seen: store a row `{ user_id, key, method, path, request_hash, status: "in_progress", created_at, expires_at }` **before** running the handler, using a unique constraint so concurrent requests race safely. `request_hash` = SHA-256 of the canonical request body (sorted keys).
+3. When the handler finishes, save `status: "completed"`, the HTTP status and the response body. **Only store the outcome of requests that were processed; do not store transient failures (5xx)** so a retry can run again.
+4. Same key arrives again:
+   - `completed` and same `method + path + request_hash` → **replay**: return the stored status and body without running the handler again. Add a response header `Idempotent-Replay: true`.
+   - same key but a different `request_hash` or path → `422 idempotencyKeyReuse`.
+   - still `in_progress` → `409 requestInProgress` (the client may retry after a short delay).
+5. Keep records for **24 hours** (`expires_at`), then purge with a scheduled job.
+6. The business transaction and the key's `completed` update must commit **together** (same DB transaction), otherwise a crash between them can charge twice or lose the result.
+
+**Where it applies:**
+
+| Endpoint | Key | Why |
+| --- | --- | --- |
+| `POST /me/orders` (checkout) | **required** (`400 validation` if missing) | A duplicate means a double order and, with a real gateway, a double charge. With Stripe also pass the key through as Stripe's own idempotency key |
+| `POST /courses/:slug/quiz-attempts` | honoured, optional | A duplicate creates a second attempt and awards XP twice |
+| `PUT /me/progress` | honoured, optional | `watchedSec` is **additive** to the day's activity, so a retried save would double-count watch time. (Alternative: replace `watchedSec` with a cumulative counter the client sends) |
+| `POST /instructor/courses` | honoured, optional | A repeat would create a second course (`title-2`) |
+| `POST /me/notes`, `POST …/qa`, `POST /qa/:threadId/replies` | honoured, optional | Duplicate notes/questions/replies |
+| `POST /admin/orders/:orderId/refund` | honoured, optional | Already rejected by state (`invalid`), but a replayed key should return the original success |
+| `POST /contact`, `POST /newsletter` | honoured, optional | Avoid duplicate messages |
+
+**Naturally idempotent operations need no key but must stay idempotent by state**: enrolling in a course the user already has, completing an already completed lesson, wishlist add/remove, review upsert (XP only on the first review), profile/settings updates, ban/unban to the current state, revert of an already reverted audit entry (`invalid`).
+
+Tests to write: same key + same body twice returns the same response and creates one record; same key + different body is rejected; two concurrent requests with one key create one record; an expired key can be reused; a key from user A cannot replay user B's response.
 
 ---
 
@@ -519,7 +555,7 @@ Delete the asset when its lesson/course is permanently removed (soft deletes kee
 
 - **Authorization on every route**, server-side; the frontend's role checks are UX only.
 - **Transactions** for: register-as-instructor (user + profile), checkout (order + enrollments + notifications + XP), refunds, revert, enrol/unenrol.
-- **Idempotency**: lesson completion, enrollment, wishlist add, review upsert.
+- **Idempotency**: implement `Idempotency-Key` handling exactly as specified in §2.6 (required on checkout), and keep state-based idempotency for lesson completion, enrollment, wishlist add and review upsert.
 - **Rate limiting** on login, register, forgot-password, contact. Account lockout is optional.
 - **Logging** with request ids; never log passwords or card data.
 - **Pagination**: only `GET /courses` is paginated; other lists return everything (small data) for now. Cap list sizes sensibly.
@@ -537,13 +573,23 @@ Delete the asset when its lesson/course is permanently removed (soft deletes kee
 4. Public catalog: courses (query/facets/sort/paginate), course by slug (+visibility), related, recommended, reviews, categories, instructors, roadmaps, testimonials, search (+ Arabic normalisation).
 5. Learner record: `GET /me/learning`, enroll (free), progress, complete lesson (+XP, certificate, badges, notifications = **settle**), notes, wishlist, notifications, reviews, profile/settings.
 6. Quiz attempts and leaderboard; Q&A.
-7. Coupons validate + checkout + orders.
+7. Coupons validate + checkout + orders, **including the idempotency-key middleware (§2.6)**. Build the middleware as a reusable component here and then attach it to the other listed endpoints as you reach them.
 8. Instructor: list/get/save/status/delete (`Draft` → `Course`), dashboard/students/questions/analytics.
 9. Uploads + streaming.
 10. Admin: users, learning data, orders/refunds, reviews, courses, categories, coupons, **audit log + revert**, act-as.
 11. Hardening: rate limits, logging, tests, docs (OpenAPI generated from the Zod schemas is a good deliverable).
 
-**Acceptance checklist** (the frontend's own tests describe the expected behaviour; run them against the backend once connected): guests can browse; login/register/logout work with cookies; banned/deleted users are rejected on the next load; students can enrol, watch, complete, earn XP/badges/certificate, review, take the quiz after completing the course; checkout works with the test card and declines `4000000000000002`; coupons `WAVE10`/`STUDENT20` apply; instructors can create, publish, unpublish, archive, delete courses and upload video; drafts are invisible to the public; admin can ban, change roles, refund, hide reviews, edit categories/coupons, act as another user, and revert/redo any change including conflict detection.
+**Acceptance checklist** (the frontend's own tests describe the expected behaviour; run them against the backend once connected): guests can browse; login/register/logout work with cookies; banned/deleted users are rejected on the next load; students can enrol, watch, complete, earn XP/badges/certificate, review, take the quiz after completing the course; checkout works with the test card and declines `4000000000000002`; coupons `WAVE10`/`STUDENT20` apply; instructors can create, publish, unpublish, archive, delete courses and upload video; drafts are invisible to the public; admin can ban, change roles, refund, hide reviews, edit categories/coupons, act as another user, and revert/redo any change including conflict detection; replaying a checkout request with the same `Idempotency-Key` returns the original order and creates no second order.
+
+---
+
+## 12. Handoff: tell the user to hand over the frontend work
+
+**When the backend is finished, the session that built it must end its final message with a clear reminder to the user** (not only a line inside this document):
+
+> "The backend is done. When you start the frontend-connection session, tell it to implement the **client side of idempotency keys** from `docs/CONNECT_BACKEND.md` §6a. The frontend does not send `Idempotency-Key` headers yet, so checkout, quiz submission, progress saves and course creation are not protected against duplicates until it does."
+
+Also record in the backend's own README (or `docs/`) the exact list of endpoints that honour or require the key (§2.6), so the connection session can implement the frontend side without reading this whole file.
 
 ---
 
