@@ -73,9 +73,9 @@ export const mockApi = {
     if (!instructor) throw new ApiError("notFound");
     return { instructor, courses: publicCourses().filter((c) => c.instructorId === id) };
   },
-  async getReviews(courseId: string) {
+  async getReviews(slug: string) {
     await wait();
-    const course = allCourses().find((c) => c.id === courseId);
+    const course = allCourses().find((c) => c.slug === slug);
     return course ? reviewsFor(course) : [];
   },
   async getRoadmaps() {

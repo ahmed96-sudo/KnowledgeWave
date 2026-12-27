@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { PlayerPage } from "@/components/player/player-page";
-import { courses } from "@/lib/mock-data";
+import { metaCourse } from "@/lib/api/server-catalog";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const c = courses.find((x) => x.slug === slug);
+  const c = await metaCourse(slug);
   return c ? { title: c.title[locale === "ar" ? "ar" : "en"], robots: { index: false } } : {};
 }
 

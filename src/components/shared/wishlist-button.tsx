@@ -23,7 +23,7 @@ export function WishlistButton({ slug, className }: { slug: string; className?: 
       toast(t("loginToSave"), { action: { label: t("login"), onClick: () => router.push("/login") } });
       return;
     }
-    await toggle.run(slug);
+    await toggle.run(slug, saved);
     toast(saved ? t("removed") : t("saved"));
   };
 

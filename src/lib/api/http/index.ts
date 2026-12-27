@@ -1,9 +1,11 @@
 import type { LoginInput, RegisterInput, User } from "@/lib/schemas";
 import { ApiError } from "../errors";
 import { http } from "./client";
+import { httpCatalog } from "./catalog";
 
-/** Auth is the only part of `api` that is on http so far (Phase 1). */
+/** Auth (Phase 1) and the public catalog (Phase 2). */
 export const httpApi = {
+  ...httpCatalog,
   login: (input: LoginInput) => http<User>("POST", "/auth/login", input),
   register: (input: RegisterInput) => http<User>("POST", "/auth/register", input),
   logout: () => http("POST", "/auth/logout"),

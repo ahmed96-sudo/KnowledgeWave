@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { instructors } from "@/lib/mock-data";
+import { metaInstructor, mockInstructorIds, staticParamsEnabled } from "@/lib/api/server-catalog";
 import { InstructorProfile } from "@/components/instructors/instructor-profile";
 
 export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => instructors.map((i) => ({ locale, id: i.id })));
+  return staticParamsEnabled ? routing.locales.flatMap((locale) => mockInstructorIds().map((id) => ({ locale, id }))) : [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale, id } = await params;
-  const i = instructors.find((x) => x.id === id);
+  const i = await metaInstructor(id);
   return i ? { title: i.name[locale === "ar" ? "ar" : "en"] } : {};
 }
 

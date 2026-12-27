@@ -11,7 +11,7 @@ import { RefreshCcw } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { studentApi } from "@/lib/api/student";
 import { useAction, useUserData } from "@/lib/api/student-hooks";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, isHttpMode } from "@/lib/api";
 import { errorKey } from "@/lib/api/errors";
 import { PasswordChangeSchema, ProfileSchema, type PasswordChangeInput, type ProfileInput } from "@/lib/schemas";
 import { useSession } from "@/stores/session";
@@ -167,13 +167,13 @@ export function ProfilePage() {
       <header><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p></header>
       <Tabs defaultValue="profile">
         <TabsList className="h-auto flex-wrap rounded-2xl p-1">
-          {(["profile", "preferences", "security", "data"] as const).map((k) => <TabsTrigger key={k} value={k} className="rounded-xl px-4 py-1.5">{t(`tabs.${k}`)}</TabsTrigger>)}
+          {(isHttpMode ? (["profile", "preferences", "security"] as const) : (["profile", "preferences", "security", "data"] as const)).map((k) => <TabsTrigger key={k} value={k} className="rounded-xl px-4 py-1.5">{t(`tabs.${k}`)}</TabsTrigger>)}
         </TabsList>
         <div className="pt-6">
           <TabsContent value="profile"><ProfileTab /></TabsContent>
           <TabsContent value="preferences"><PreferencesTab /></TabsContent>
           <TabsContent value="security"><SecurityTab /></TabsContent>
-          <TabsContent value="data"><DataTab /></TabsContent>
+          {!isHttpMode && <TabsContent value="data"><DataTab /></TabsContent>}
         </div>
       </Tabs>
     </div>

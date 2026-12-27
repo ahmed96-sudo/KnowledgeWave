@@ -91,7 +91,7 @@ export function CourseDetail({ slug }: { slug: string }) {
   const { data: course, isPending, isError } = useCourse(slug);
   const { data: instructors } = useInstructors();
   const { data: categories } = useCategories();
-  const { data: reviews } = useReviews(course?.id);
+  const { data: reviews } = useReviews(course?.slug);
   const { data: related } = useRelated(slug);
   const { data: me } = useUserData();
   const myReview = me?.reviews[slug];

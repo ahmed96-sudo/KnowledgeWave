@@ -18,8 +18,8 @@ export const useRelated = (slug: string) => useQuery({ queryKey: ["related", slu
 export const useCategories = () => useQuery({ queryKey: ["categories"], queryFn: api.getCategories, staleTime: Infinity });
 export const useInstructors = () => useQuery({ queryKey: ["instructors"], queryFn: api.getInstructors });
 export const useInstructor = (id: string) => useQuery({ queryKey: ["instructor", id], queryFn: () => api.getInstructor(id) });
-export const useReviews = (courseId: string | undefined) =>
-  useQuery({ queryKey: ["reviews", courseId], queryFn: () => api.getReviews(courseId!), enabled: !!courseId });
+export const useReviews = (slug: string | undefined) =>
+  useQuery({ queryKey: ["reviews", slug], queryFn: () => api.getReviews(slug!), enabled: !!slug });
 export const useRoadmaps = () => useQuery({ queryKey: ["roadmaps"], queryFn: api.getRoadmaps });
 export const useRoadmap = (slug: string) => useQuery({ queryKey: ["roadmap", slug], queryFn: () => api.getRoadmap(slug) });
 export const useTestimonials = () => useQuery({ queryKey: ["testimonials"], queryFn: api.getTestimonials });

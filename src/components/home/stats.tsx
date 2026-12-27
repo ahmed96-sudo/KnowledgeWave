@@ -1,12 +1,18 @@
+"use client";
+
 import { useTranslations } from "next-intl";
-import { courses, instructors } from "@/lib/mock-data";
+import { useCourses, useInstructors } from "@/lib/api/hooks";
 
 export function Stats() {
   const t = useTranslations("home.stats");
+  const courses = useCourses({ pageSize: 1 }).data?.total;
+  const instructors = useInstructors().data?.length;
+  // "200K+" and "4.8" are marketing numbers; the counts come from the catalog (a dash until loaded, or when empty).
+  const count = (n: number | undefined, plus = false) => (n ? `${n}${plus ? "+" : ""}` : "–");
   const items = [
     { value: "200K+", label: t("learners") },
-    { value: `${courses.length}+`, label: t("courses") },
-    { value: `${instructors.length}`, label: t("instructors") },
+    { value: count(courses, true), label: t("courses") },
+    { value: count(instructors), label: t("instructors") },
     { value: "4.8", label: t("rating") },
   ];
   return (

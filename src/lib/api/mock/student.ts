@@ -66,7 +66,8 @@ export const mockStudentApi = {
 
   addNote: (userId: string, n: { courseSlug: string; lessonId: string; atSec: number; text: string }) => commit(userId, (d, now) => A.addNote(d, n, now), { audit: "Added a note" }),
   deleteNote: (userId: string, id: string) => commit(userId, (d) => A.deleteNote(d, id)),
-  toggleWishlist: (userId: string, slug: string) => commit(userId, (d) => A.toggleWishlist(d, slug), { audit: "Changed wishlist" }),
+  /** `saved` (is it in the wishlist now?) is only needed by the http version to pick PUT or DELETE; the mock just flips it. */
+  toggleWishlist: (userId: string, slug: string, saved?: boolean) => { void saved; return commit(userId, (d) => A.toggleWishlist(d, slug), { audit: "Changed wishlist" }); },
   markNotificationsRead: (userId: string, ids?: string[]) => commit(userId, (d) => A.markRead(d, ids)),
   submitReview: (userId: string, slug: string, input: ReviewInput) => commit(userId, (d, now) => A.submitReview(d, slug, input, now), { audit: "Submitted a review" }),
   updateProfile: (userId: string, p: ProfileInput) => {
