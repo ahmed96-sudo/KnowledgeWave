@@ -1,5 +1,7 @@
 # KnowledgeWave
 
+[![CI](https://github.com/ahmed96-sudo/KnowledgeWave/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed96-sudo/KnowledgeWave/actions/workflows/ci.yml)
+
 A bilingual (English / Arabic) e-learning platform: a public course catalog, a full learning experience with a video player, quizzes, XP and certificates, and complete instructor and admin consoles. Built as a portfolio project to show production-style front-end engineering.
 
 > **Status:** the front end runs in two modes, switched by one environment variable: **mock** (a realistic in-browser backend, no server needed; the default, ideal for demos) and **http** (the real Express + PostgreSQL API in `../KnowledgeWaveBackend`: cookie sessions, server-graded quizzes, idempotent checkout, video uploads, audited admin). See [Running it](#running-it-mock-or-real-backend).
@@ -96,7 +98,7 @@ In http mode run the app on **port 3000** (the backend's `CORS_ORIGIN`). The bro
 | `npm run e2e:ui` | Playwright's interactive runner |
 | `npx tsx scripts/export-seed.ts` | Export the seed catalog to `docs/seed/*.json` |
 
-First time running Playwright on a machine: `npx playwright install chromium` (or use an installed browser with `PW_CHANNEL=chrome npm run e2e`). A few player tests load YouTube and need internet access.
+First time running Playwright on a machine: `npx playwright install chromium` (or use an installed browser with `PW_CHANNEL=chrome npm run e2e`). The end-to-end tests run with the browser offline (YouTube and every other outside request are replaced by local stubs, see `e2e/test.ts`), so they do not depend on the internet or on YouTube.
 
 ## Project structure
 
@@ -118,15 +120,15 @@ docs/                 Detailed documentation
 
 ## Documentation
 
-Everything is explained in [`docs/`](docs/README.md): architecture, the data layer, auth and roles, each feature area, testing, a file-by-file index, plus two handover documents for the backend work.
+Everything is explained in [`docs/`](docs/README.md): architecture, the data layer, auth and roles, each feature area, testing, a file-by-file index, plus the API contract and a manual test checklist.
 
 ## Backend integration
 
-The connection is done. The documents behind it:
+The front end talks to a separate Express + PostgreSQL API (`../KnowledgeWaveBackend`). The documents behind it:
 
-- [`docs/BACKEND_SPEC.md`](docs/BACKEND_SPEC.md): the contract (data model, every endpoint, business rules, auth and audit semantics).
-- [`docs/CONNECT_BACKEND.md`](docs/CONNECT_BACKEND.md): the connection plan (read its status banner first: the API base path is `/api`, not `/api/v1`).
+- [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md): the HTTP contract (data model, every endpoint, business rules, auth and audit semantics). The API base path is `/api`.
 - [`docs/MANUAL_TEST_CHECKLIST.md`](docs/MANUAL_TEST_CHECKLIST.md): what to click through by hand against the real backend (email, expiry, layout with real data, Arabic).
+- [`docs/01-architecture.md`](docs/01-architecture.md) and [`docs/11-testing.md`](docs/11-testing.md): how the mock and http layers fit together and how both are tested.
 
 ## Known limitations
 

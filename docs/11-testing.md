@@ -78,6 +78,15 @@ Because the mock database is the browser's `localStorage`, each test gets a fres
 
 `typecheck` → `lint` → `vitest` → `playwright` (full) → `next build`. All green at the end of phase 6.
 
+## The e2e browser runs offline
+
+Specs import `test` from `e2e/test.ts`, not from `@playwright/test`. That version gives every browser context an offline layer:
+the YouTube IFrame API is replaced by a small local fake (the app only needs the player object, its events and an iframe), YouTube
+thumbnails get a 1x1 picture, and any other request to a host that is not `localhost` is refused. Results therefore never depend on
+YouTube, an image CDN or the network of the machine (or of CI) running the tests. `E2E_REAL_NETWORK=1` switches the layer off (to look at
+the real YouTube player once in a while), and `E2E_LOG_BLOCKED=1` prints every request the layer blocked or stubbed.
+The one thing a build still downloads is the fonts (`next/font` fetches them from Google during `next build`); CI retries that build.
+
 ## Unit tests added for the backend connection
 
 | File | Covers |

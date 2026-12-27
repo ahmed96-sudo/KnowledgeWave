@@ -1,5 +1,6 @@
 import path from "node:path";
-import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test } from "./test";
+import { type APIRequestContext, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { isHttp, loginViaUi, open, signInAs } from "./support";
 
 /**

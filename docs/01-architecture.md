@@ -17,7 +17,7 @@ Every api function:
 - throws an `ApiError` with a short code (`notFound`, `forbidden`, `banned`…) when something is wrong,
 - (mock only) waits a fake 250–500 ms (`lib/api/mock/delay.ts`) so loading states are real.
 
-The API layer has two implementations behind one façade (`lib/api/index.ts`, `student.ts`, `instructor.ts`, `admin.ts`): `lib/api/mock/` (browser storage) and `lib/api/http/` (the real Express backend through a Next rewrite of `/api/*`). Components, hooks, routes and most tests do not know which one is active. How the connection works: `docs/CONNECT_BACKEND.md` (read its status banner) and `docs/BACKEND_SPEC.md`.
+The API layer has two implementations behind one façade (`lib/api/index.ts`, `student.ts`, `instructor.ts`, `admin.ts`): `lib/api/mock/` (browser storage) and `lib/api/http/` (the real Express backend through a Next rewrite of `/api/*`). Components, hooks, routes and most tests do not know which one is active. The contract between the two sides is `docs/API_CONTRACT.md`.
 
 ## Stack at a glance
 
@@ -59,7 +59,6 @@ src/
   proxy.ts              Locale routing + role redirects.
 e2e/                    Playwright specs and helpers.
 docs/                   You are here.
-_legacy/                The previous version of the project (kept, not used).
 ```
 
 ## Route groups
@@ -113,4 +112,4 @@ The real backend knows the caller from the httpOnly session cookie (`kw_sid`); t
 - **Logical CSS only** (`ms-`, `pe-`, `start-`, `text-start`), so Arabic/RTL needs no separate stylesheet. Directional icons use the `rtl-flip` class.
 - **Bilingual data**: user-facing content fields are `{ en, ar }` objects (`Localized`), picked with `pick(value, locale)` from `lib/format.ts`.
 - **No `any`**; unknown data from storage is parsed with Zod before use.
-- **Comments explain why**, not what. Where a decision was a deliberate shortcut it is marked with a `Note:` comment.
+- **Comments explain why**, not what. Where a decision was a deliberate shortcut it is marked with a `Note:` comment that names the limit and the way out.

@@ -17,13 +17,11 @@ How to read this: if you are reviewing the code to understand it, read **01 → 
 | 11 | [Testing](11-testing.md) | Vitest and Playwright: what each file proves, how to run, how to write more |
 | 12 | [File index](12-file-index.md) | Every source file with its purpose and feature |
 
-## Handover documents (the backend work: both parts are done)
+## API and testing
 
-| Document | For whom |
+| Document | What it is |
 | --- | --- |
-| [BACKEND_SPEC.md](BACKEND_SPEC.md) | Engineers **building the Node/Express backend**. Self-contained: stack, data model, every endpoint with request/response types, business rules, auth, audit, uploads, build order, and the Zod schemas in an appendix. |
-| [CONNECT_BACKEND.md](CONNECT_BACKEND.md) | Engineers **connecting this front end to that backend** afterwards: which files to change and why, behaviour differences, test strategy, a checklist. |
-| [FRONTEND_SESSION_PROMPT.md](FRONTEND_SESSION_PROMPT.md) | The phase-by-phase prompt that was used to connect the front end (kept as a record of what was done and why). |
+| [API_CONTRACT.md](API_CONTRACT.md) | The HTTP contract between this front end and the backend: stack, data model, every endpoint with request/response types, business rules, auth, uploads, the audit log, idempotency keys. |
 | [MANUAL_TEST_CHECKLIST.md](MANUAL_TEST_CHECKLIST.md) | What to click through by hand against the real backend (email, expiry, layout with real data, Arabic). |
 | [seed/](seed/) | The seed catalog as JSON (`npx tsx scripts/export-seed.ts` regenerates it). |
 

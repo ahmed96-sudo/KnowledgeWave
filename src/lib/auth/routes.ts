@@ -24,8 +24,8 @@ const startsWithAny = (path: string, prefixes: string[]) =>
 /**
  * Pure routing rule used by the proxy. Returns a locale-less path to redirect to, or null.
  * UX only: the Express API must enforce access on every request.
- * Note: the mock cookie holds the role; a real httpOnly session cookie can't be read here,
- * so the proxy would only check that it exists and /me would supply the role.
+ * Note: the role cookie is only a hint. The real session is an httpOnly cookie that can't be read here,
+ * so the backend sets the same hint cookies and /auth/me supplies the real role.
  */
 export function resolveAuthRedirect(pathname: string, role: Role | null, actorIsAdmin = false): string | null {
   const path = stripLocale(pathname);

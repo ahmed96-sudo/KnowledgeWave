@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { open, signInAs, needsMock } from "./support";
 
 test.describe("cart and checkout", () => {

@@ -2,7 +2,7 @@
 
 Every source file, grouped by folder, with what it is for and which feature it belongs to. Read the feature documents (`01`–`11`) for the flows; use this file to find "where does X live?".
 
-About history: the repository's first commit holds the earlier, simpler version of the project. The rebuild replaced it (old code is kept in `_legacy/` and can be deleted). A few files existed before and were **modified** (marked *modified*); everything else is **new**. Paths are relative to the project root.
+About history: the repository's first commit holds the earlier, simpler version of the project. The rebuild replaced it. A few files existed before and were **modified** (marked *modified*); everything else is **new**. Paths are relative to the project root.
 
 ---
 
@@ -21,7 +21,6 @@ About history: the repository's first commit holds the earlier, simpler version 
 | `README.md` | Project overview for visitors and interviewers. |
 | `public/images/` | `hero.png`, `about.jpg`, `logo-original.png` (the original logo, kept for reference). |
 | `docs/` | This documentation. |
-| `_legacy/` | The previous version of the project. Unused; safe to delete. |
 
 ---
 

@@ -20,7 +20,7 @@ Points worth noticing:
 - **`VideoSource`** is a discriminated union. A `youtube` source has an 11-character `id` plus optional `start`/`end` seconds, which is how one long YouTube video becomes nine timed "Part n" lessons. An `upload` source holds an `assetId` pointing at a file.
 - **`Course.status`** is `draft | published | archived`; **`deletedAt`** is a soft delete. Only published, non-deleted courses are public.
 - **`Course.quiz`** is optional. When absent, the category quiz bank is used (`quizForCourse`).
-- **`UserData`** is one big record per learner. In a relational database it splits into several tables (see `docs/BACKEND_SPEC.md`), but the frontend treats it as one object because that made the pure learning rules simple.
+- **`UserData`** is one big record per learner. In a relational database it splits into several tables (see `docs/API_CONTRACT.md`), but the frontend treats it as one object because that made the pure learning rules simple.
 - Form schemas use **message keys** (`"passwordShort"`) instead of English text; the UI translates them from `messages/*.json` → `errors`.
 
 ## 2. Seed data (`src/lib/mock-data/`)

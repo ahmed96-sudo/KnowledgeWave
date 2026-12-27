@@ -22,7 +22,7 @@ Two pieces work together:
    - `kw_session` = the role (`student` / `instructor` / `admin`)
    - `kw_actor` = `admin` while an admin is acting as another user
 
-This cookie-holds-the-role trick exists **only for the mock**. A real httpOnly session cookie cannot be read by the proxy, so after the backend exists the proxy will check only that a cookie is present and `/auth/me` will supply the role (see `docs/CONNECT_BACKEND.md`).
+The readable role cookie is a **routing hint only**. With the real backend the session is an httpOnly cookie the proxy cannot read, so the backend sets the same `kw_session` / `kw_actor` hint cookies next to it, and `/auth/me` supplies the real role on every page load. The API checks every request itself; the proxy only saves a round trip.
 
 ## Route protection
 
@@ -80,4 +80,4 @@ While acting:
 | `kw_actor` cookie | Session field `actingAsUserId`, plus a non-sensitive `kw_actor` hint cookie for the proxy |
 | Clear-text passwords | Hashed passwords, rate limiting, CSRF protection |
 
-The full list, with endpoints and request/response shapes, is in `docs/BACKEND_SPEC.md`.
+The full list, with endpoints and request/response shapes, is in `docs/API_CONTRACT.md`.

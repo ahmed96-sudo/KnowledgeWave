@@ -1,7 +1,7 @@
-# KnowledgeWave Backend Specification
+# KnowledgeWave API Contract
 
-**Audience:** an engineer starting the Node.js/Express backend for the KnowledgeWave frontend, with no other context.
-**Goal:** after building this, the existing Next.js frontend can switch from its in-browser mock to this API by replacing only the bodies of the functions in `src/lib/api/` (see `CONNECT_BACKEND.md`). Nothing in this document should require changing UI components.
+**Audience:** engineers implementing or consuming the KnowledgeWave HTTP API (the Express backend and the Next.js frontend).
+**Goal:** one description of the API that both sides agree on, so the frontend can switch between its in-browser mock and the real API (`NEXT_PUBLIC_API_MODE`, see the README) without any UI change.
 **Source of truth:** the frontend repo. Every type below is copied from `src/lib/schemas/*` (Appendix A) and every endpoint maps 1:1 to a function in `src/lib/api/{index,student,instructor,admin}.ts`. When this document and the frontend code disagree, the frontend code wins.
 
 ---
@@ -40,9 +40,9 @@ The frontend runs on `http://localhost:3000` in development. CORS: allow that or
 
 ### 2.1 Base path, format, auth
 
-- Base path: `/api/v1`. JSON request and response bodies, UTF-8, `Content-Type: application/json`.
+- Base path: `/api`. JSON request and response bodies, UTF-8, `Content-Type: application/json`.
 - **Authentication = httpOnly session cookie.** Login sets e.g. `kw_sid` (httpOnly, `SameSite=Lax`, `Secure` in production, 7-day rolling expiry). The session row/Redis entry holds `userId` and, while an admin is acting as someone, `actingAsUserId` (§2.4).
-- The frontend additionally sets two *non-sensitive, readable* cookies for Next's proxy (UX routing only): `kw_session=<role>` and `kw_actor=admin`. The backend should set/clear them in the same responses as the session cookie so the frontend does not have to (see `CONNECT_BACKEND.md` §3). They are hints, never trusted by the API.
+- The frontend additionally sets two *non-sensitive, readable* cookies for Next's proxy (UX routing only): `kw_session=<role>` and `kw_actor=admin`. The backend should set/clear them in the same responses as the session cookie so the frontend does not have to. They are hints, never trusted by the API.
 - **CSRF**: cookies + `SameSite=Lax` + JSON-only bodies protect most flows; additionally require a custom header (`X-Requested-With: fetch` or a double-submit token) on every non-GET request.
 - Unauthenticated requests to protected routes return `401`. Wrong role returns `403`.
 
@@ -100,7 +100,7 @@ A course is **public** when `status = "published"` and `deletedAt IS NULL`. A no
 
 Network retries, double-clicks, two open tabs and flaky connections make clients send the same request more than once. For requests that **create something or move money**, the server must make a repeat harmless. The mechanism is the standard `Idempotency-Key` request header.
 
-**Client contract.** The frontend generates one random key (a UUID) per *user intention* (one checkout attempt, one quiz run, one "create course" action) and sends it as `Idempotency-Key: <uuid>`. A retry of the same intention re-sends the **same** key; a genuinely new action gets a new key. 
+**Client contract.** The frontend generates one random key (a UUID) per *user intention* (one checkout attempt, one quiz run, one "create course" action) and sends it as `Idempotency-Key: <uuid>`. A retry of the same intention re-sends the **same** key; a genuinely new action gets a new key. (The frontend side is `src/lib/api/use-idempotency-key.ts` and the retry rules in `src/lib/api/http/client.ts`; the mock needs no keys.)
 
 **Server behaviour** (implement as middleware, applied to the endpoints below):
 
@@ -331,7 +331,7 @@ type Effects = {
 | `PATCH /me/profile` | `ProfileInput` `{ name ≥ 2, bio ≤ 240, weeklyGoal 1-30 }` | `User` (updated name). Name is stored on the user; bio and weeklyGoal on settings |
 | `PATCH /me/settings` | `Partial<Settings>` | `Settings` |
 | `GET /courses/:slug/quiz` | | `{ questions: PublicQuizQuestion[] }` where `PublicQuizQuestion = Omit<QuizQuestion, "answer">` (id, `q`, 4 `options`) **without the answers**. Questions = the course's own `quiz` if it has one, else the category bank. Must be enrolled **and** have completed every lesson (else `forbidden`). The mock currently sends full questions to the browser; the real API must not leak answers |
-| `POST /courses/:slug/quiz-attempts` | `{ answers: number[], durationSec }` | `{ effects: Effects, attempt: QuizAttempt, result: { score, total, passed, perfect, correct: number[] } }`. Server loads the questions the same way and **grades itself**. Same eligibility as above. `answers[i] = -1` for unanswered. `result.correct[i]` is the correct option index of question *i*, returned **after** grading so the result screen can show the review (the frontend needs one small change for this, see `CONNECT_BACKEND.md`) |
+| `POST /courses/:slug/quiz-attempts` | `{ answers: number[], durationSec }` | `{ effects: Effects, attempt: QuizAttempt, result: { score, total, passed, perfect, correct: number[] } }`. Server loads the questions the same way and **grades itself**. Same eligibility as above. `answers[i] = -1` for unanswered. `result.correct[i]` is the correct option index of question *i*, returned **after** grading so the result screen can show the review (the quiz page renders its review from it) |
 | `POST /me/orders` | `{ slugs: string[], card: CheckoutInput, coupon?: string }` | `{ order: Order, effects: Effects }`. See §6.4 |
 | `POST /coupons/validate` | `{ code }` | `{ code, percent }` or `404 notFound` if unknown/inactive/deleted. (Used by the cart; the frontend currently reads the coupon table directly) |
 | `GET /me/leaderboard` | | `LeaderboardEntry[]`: `{ id, name: Localized, xp, me: boolean, rank }`. Weekly XP (since Monday 00:00 of the current week) of the top N learners **plus the caller**, ranked. The mock uses 7 fake peers |
@@ -540,7 +540,7 @@ The course builder lets an instructor attach an **MP4 or WebM up to 500 MB** to 
 
 Suggested flow (the frontend's `uploadVideo(file, onProgress)` becomes this):
 
-1. `POST /uploads/videos` `{ fileName, mimeType, sizeBytes }` → `{ assetId, uploadUrl, method: "PUT", headers }`. Validate type/size; create an `assets` row (`status: pending`). `uploadUrl` is a presigned S3/R2 URL (or, in development, `/api/v1/uploads/videos/:assetId/content`, which streams the body to disk).
+1. `POST /uploads/videos` `{ fileName, mimeType, sizeBytes }` → `{ assetId, uploadUrl, method: "PUT", headers }`. Validate type/size; create an `assets` row (`status: pending`). `uploadUrl` is a presigned S3/R2 URL (or, in development, `/api/uploads/videos/:assetId/content`, which streams the body to disk).
 2. The browser uploads the bytes with progress (XHR/fetch).
 3. `POST /uploads/videos/:assetId/complete` `{ durationSec, thumbnail? }` → `{ assetId, mimeType, durationSec, thumbnail? }`. The browser reads duration and a 480×270 JPEG poster (data URL) from the file; the server should verify the object exists and (ideally) re-probe duration with ffprobe.
 4. The lesson is saved with `video: { type: "upload", assetId, mimeType }`, `durationSec`, `thumbnail`.
@@ -580,8 +580,6 @@ Delete the asset when its lesson/course is permanently removed (soft deletes kee
 11. Hardening: rate limits, logging, tests, docs (OpenAPI generated from the Zod schemas is a good deliverable).
 
 **Acceptance checklist** (the frontend's own tests describe the expected behaviour; run them against the backend once connected): guests can browse; login/register/logout work with cookies; banned/deleted users are rejected on the next load; students can enrol, watch, complete, earn XP/badges/certificate, review, take the quiz after completing the course; checkout works with the test card and declines `4000000000000002`; coupons `WAVE10`/`STUDENT20` apply; instructors can create, publish, unpublish, archive, delete courses and upload video; drafts are invisible to the public; admin can ban, change roles, refund, hide reviews, edit categories/coupons, act as another user, and revert/redo any change including conflict detection; replaying a checkout request with the same `Idempotency-Key` returns the original order and creates no second order.
-
----
 
 ---
 
@@ -1048,7 +1046,7 @@ type OrderRow = Order & { userId: string; userName: string };
 | `studentApi.toggleWishlist` | `PUT`/`DELETE /me/wishlist/:slug` |
 | `studentApi.markNotificationsRead` | `POST /me/notifications/read` |
 | `studentApi.submitReview` / `updateProfile` / `updateSettings` | `PUT /me/reviews/:slug` / `PATCH /me/profile` / `PATCH /me/settings` |
-| `studentApi.submitQuiz` (+ questions via `quizForCourse` today) | `POST /courses/:slug/quiz-attempts` (+ `GET /courses/:slug/quiz`) |
+| `studentApi.getQuiz` / `submitQuiz` | `POST /courses/:slug/quiz-attempts` (+ `GET /courses/:slug/quiz`) |
 | `studentApi.checkout` | `POST /me/orders` (+ `POST /coupons/validate` for the cart) |
 | `studentApi.getLeaderboard` | `GET /me/leaderboard` |
 | `studentApi.getQa` / `askQuestion` / `replyToQuestion` | `GET`/`POST /courses/:slug/lessons/:lessonId/qa`; `POST /qa/:threadId/replies` |
