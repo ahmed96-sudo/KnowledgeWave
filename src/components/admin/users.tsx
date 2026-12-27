@@ -8,7 +8,7 @@ import { useRouter } from "@/i18n/navigation";
 import { adminApi, type UserRow } from "@/lib/api/admin";
 import { useAdminCourses, useAdminUsers, useUserLearning } from "@/lib/api/admin-hooks";
 import { api, isHttpMode } from "@/lib/api";
-import { errorKey } from "@/lib/api/errors";
+import { errorText } from "@/lib/api/errors";
 import { useCatalogAction } from "@/lib/api/instructor-hooks";
 import { newKey } from "@/lib/api/use-idempotency-key";
 import { useOnceAtATime } from "@/lib/hooks/use-once-at-a-time";
@@ -132,7 +132,7 @@ export function AdminUsers() {
 
   const act = async (u: UserRow) => {
     let target;
-    try { target = await api.actAs(u.id); } catch (err) { toast.error(e(errorKey(err))); return; }
+    try { target = await api.actAs(u.id); } catch (err) { toast.error(errorText(e, err)); return; }
     actAs(target);
     router.push(u.role === "admin" ? "/admin" : u.role === "instructor" ? "/instructor" : "/dashboard");
   };

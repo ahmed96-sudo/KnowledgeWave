@@ -119,7 +119,8 @@
     "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
     "requestInProgress": "Still processing, please wait…",
     "idempotencyKeyReuse": "This request was already sent with different details. Reload the page and try again.",
-    "resetLinkExpired": "This link has expired or was already used. Request a new one."
+    "resetLinkExpired": "This link has expired or was already used. Request a new one.",
+    "reference": "Reference: {id}"
   },
   "home": {
     "hero": {
@@ -310,7 +311,9 @@
     "notFound": "We couldn’t find that instructor",
     "back": "Back to instructors",
     "theirCourses": "Courses by this instructor",
-    "noCourses": "No published courses yet"
+    "noCourses": "No published courses yet",
+    "emptyTitle": "No instructors yet",
+    "emptyBody": "Instructors will appear here once they join."
   },
   "roadmaps": {
     "title": "Learning roadmaps",
@@ -319,7 +322,9 @@
     "view": "View roadmap",
     "hours": "~{count} hours",
     "start": "Start this roadmap",
-    "notFound": "We couldn’t find that roadmap"
+    "notFound": "We couldn’t find that roadmap",
+    "emptyTitle": "No roadmaps yet",
+    "emptyBody": "Learning paths will appear here once they are published."
   },
   "pricing": {
     "title": "Simple, flexible pricing",
@@ -1078,7 +1083,9 @@
         },
         "uploading": "Uploading",
         "uploaded": "Video uploaded",
-        "duration": "{minutes} min"
+        "duration": "{minutes} min",
+        "cancel": "Cancel upload",
+        "discardNote": "Leave the page before an upload finishes and it is discarded after a day."
       },
       "lesson": {
         "title": "Lesson",
@@ -1130,7 +1137,7 @@
         "addSection": "Add section"
       },
       "quiz": {
-        "hint": "Optional. Write up to 10 multiple-choice questions. Without a quiz, learners get a general one for the category.",
+        "hint": "Optional. Add up to 10 multiple-choice questions so learners can test themselves. Without your own quiz, learners only get one if the platform has a general quiz for this category.",
         "question": "Question {n}",
         "remove": "Remove question {n}",
         "text": "Question",
@@ -1362,7 +1369,9 @@
         "created": "Category created",
         "restored": "Category restored",
         "deleted": "Category deleted"
-      }
+      },
+      "emptyTitle": "No categories yet",
+      "emptyBody": "Add a category so courses can be organised."
     },
     "coupons": {
       "title": "Coupons",
@@ -1389,7 +1398,9 @@
         "created": "Coupon created",
         "restored": "Coupon restored",
         "deleted": "Coupon deleted"
-      }
+      },
+      "emptyTitle": "No coupons yet",
+      "emptyBody": "Create a coupon to offer a discount at checkout."
     },
     "audit": {
       "title": "Audit log",
@@ -1412,7 +1423,15 @@
       "toast": {
         "reverted": "Change reverted"
       },
-      "alreadyReverted": "This change was already reverted. The list has been refreshed."
+      "alreadyReverted": "This change was already reverted. The list has been refreshed.",
+      "filterTable": "Filter by data type",
+      "allTables": "All data types",
+      "filterActor": "Filter by person",
+      "allActors": "Everyone",
+      "pagination": "Audit log pages",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "pageOf": "Page {page} of {pages}"
     }
   }
 }

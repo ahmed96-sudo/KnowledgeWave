@@ -5,6 +5,9 @@ import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { api } from "@/lib/api";
+import { errorText } from "@/lib/api/errors";
+import { Honeypot, honeypotFilled } from "@/components/shared/honeypot";
 import { ContactSchema, type ContactInput } from "@/lib/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,10 +19,15 @@ export function ContactForm() {
   const e = useTranslations("errors");
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ContactInput>({ resolver: zodResolver(ContactSchema) });
 
-  const onSubmit = async () => {
-    await new Promise((r) => setTimeout(r, 600)); // mock send
-    toast.success(t("sent"));
-    reset();
+  const onSubmit = async (values: ContactInput, event?: React.BaseSyntheticEvent) => {
+    if (honeypotFilled(event)) { toast.success(t("sent")); reset(); return; } // a bot: look successful, send nothing
+    try {
+      await api.sendContact(values);
+      toast.success(t("sent"));
+      reset();
+    } catch (err) {
+      toast.error(errorText(e, err)); // includes "too many attempts" (429)
+    }
   };
 
   type Field = "name" | "email" | "message";
@@ -28,7 +36,8 @@ export function ContactForm() {
 
   return (
     <div className="container-page grid gap-10 py-12 lg:grid-cols-[1fr_22rem]">
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5 rounded-3xl border bg-card p-6 shadow-card sm:p-8">
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="relative space-y-5 rounded-3xl border bg-card p-6 shadow-card sm:p-8">
+        <Honeypot />
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2"><Label htmlFor="name">{t("name")}</Label><Input id="name" autoComplete="name" className="h-11" {...field("name")} />{err("name")}</div>
           <div className="space-y-2"><Label htmlFor="email">{t("email")}</Label><Input id="email" type="email" autoComplete="email" className="h-11" {...field("email")} />{err("email")}</div>

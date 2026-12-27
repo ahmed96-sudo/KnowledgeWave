@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CheckCircle2, FileVideo, Link2, UploadCloud } from "lucide-react";
+import { CheckCircle2, FileVideo, Link2, UploadCloud, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MAX_VIDEO_BYTES, parseYouTubeUrl, validateVideoFile, youtubeThumb } from "@/lib/builder/draft";
+import { isHttpMode } from "@/lib/api";
 import { UploadError, uploadVideo } from "@/lib/storage/upload";
 import type { VideoSource } from "@/lib/schemas";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
@@ -25,6 +27,7 @@ export function VideoField({ value, thumbnail, durationSec, onChange }: { value:
   const [error, setError] = useState<null | "type" | "size" | "empty" | "failed">(null);
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const abort = useRef<AbortController | null>(null);
 
   const onLink = (text: string) => {
     setLink(text);
@@ -38,12 +41,18 @@ export function VideoField({ value, thumbnail, durationSec, onChange }: { value:
     const problem = validateVideoFile(f);
     if (problem) { setError(problem); return; }
     setError(null); setFile({ name: f.name, size: f.size }); setProgress(0);
+    const controller = new AbortController();
+    abort.current = controller;
     try {
-      const r = await uploadVideo(f, setProgress);
+      const r = await uploadVideo(f, setProgress, controller.signal);
       onChange({ video: { type: "upload", assetId: r.assetId, mimeType: r.mimeType }, durationSec: r.durationSec, thumbnail: r.thumbnail });
     } catch (err) {
       // The server re-checks type/size/empty; show the same message as the local check.
-      setError(err instanceof UploadError ? err.reason : "failed"); setProgress(null);
+      const reason = err instanceof UploadError ? err.reason : "failed";
+      if (reason === "cancelled") { setFile(null); setProgress(null); if (input.current) input.current.value = ""; return; } // the person cancelled: back to the start, no error
+      setError(reason); setProgress(null);
+    } finally {
+      abort.current = null;
     }
   };
 
@@ -79,8 +88,9 @@ export function VideoField({ value, thumbnail, durationSec, onChange }: { value:
             <span className="font-semibold">{t("drop")}</span>
             <span className="text-xs text-muted-foreground">{t("limits", { size: mb(MAX_VIDEO_BYTES) })}</span>
           </label>
+          {isHttpMode && <p className="text-xs text-muted-foreground">{t("discardNote")}</p>}
           {error && <p role="alert" className="text-sm text-destructive">{t(`errors.${error}`, { size: mb(MAX_VIDEO_BYTES) })}</p>}
-          {progress !== null && progress < 100 && <div className="space-y-1.5"><Progress value={progress} aria-label={t("uploading")} /><p className="text-xs text-muted-foreground">{t("uploading")} {progress}%</p></div>}
+          {progress !== null && progress < 100 && <div className="space-y-1.5"><Progress value={progress} aria-label={t("uploading")} /><div className="flex items-center justify-between gap-3"><p className="text-xs text-muted-foreground">{t("uploading")} {progress}%</p><Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => abort.current?.abort()}><X /> {t("cancel")}</Button></div></div>}
           {uploaded && (
             <div className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success/10 p-3 text-sm" role="status">
               {thumbnail ? (

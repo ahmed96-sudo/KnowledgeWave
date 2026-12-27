@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { http, onAuthLost } from "./client";
+import { http, onAuthLost, onStillProcessing } from "./client";
 import { httpApi } from "./index";
 import { ApiError } from "../errors";
 
@@ -72,5 +72,21 @@ describe("httpApi auth", () => {
       ["/api/auth/reset-password", '{"token":"tok","next":"newpassword"}'],
       ["/api/auth/forgot-password", '{"email":"a@b.c"}'],
     ]);
+  });
+});
+
+describe("still processing notice", () => {
+  it("tells the app while a 409 requestInProgress is being waited out, and when it is over", async () => {
+    vi.useFakeTimers();
+    const events: boolean[] = [];
+    onStillProcessing((on) => events.push(on));
+    const f = vi.fn().mockResolvedValueOnce(reply(409, { error: { code: "requestInProgress" } })).mockResolvedValueOnce(reply(200, { ok: true }));
+    vi.stubGlobal("fetch", f);
+    const p = http("POST", "/x", {}, { idempotencyKey: "key-12345678" });
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(p).resolves.toEqual({ ok: true });
+    expect(events).toEqual([true, false]);
+    onStillProcessing(null);
+    vi.useRealTimers(); vi.unstubAllGlobals();
   });
 });

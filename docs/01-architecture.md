@@ -7,16 +7,17 @@ This document explains how the app is put together: the folders, the route group
 KnowledgeWave is a **frontend-only** project for now. There is no server. Instead, every piece of data the UI needs comes from a small set of `async` functions in `src/lib/api/`:
 
 ```
-Component  →  hook (TanStack Query)  →  api function (async)  →  "database" (localStorage / IndexedDB)
+Component  →  hook (TanStack Query)  →  api function (async)  →  mock "database" (localStorage / IndexedDB)   or   HTTP client → backend
+                                          (chosen by NEXT_PUBLIC_API_MODE in the façade `lib/api/index.ts`)
 ```
 
 Every api function:
 
 - is `async` and returns plain typed data (never a React or browser object),
 - throws an `ApiError` with a short code (`notFound`, `forbidden`, `banned`…) when something is wrong,
-- waits a fake 250–500 ms (`lib/api/delay.ts`) so loading states are real.
+- (mock only) waits a fake 250–500 ms (`lib/api/mock/delay.ts`) so loading states are real.
 
-When the Express backend exists, only the **bodies** of these functions change, from "read localStorage" to `fetch("/api/...")`. The components, hooks, routes and tests above them stay the same. `docs/CONNECT_BACKEND.md` is the step-by-step guide for that change.
+The API layer has two implementations behind one façade (`lib/api/index.ts`, `student.ts`, `instructor.ts`, `admin.ts`): `lib/api/mock/` (browser storage) and `lib/api/http/` (the real Express backend through a Next rewrite of `/api/*`). Components, hooks, routes and most tests do not know which one is active. How the connection works: `docs/CONNECT_BACKEND.md` (read its status banner) and `docs/BACKEND_SPEC.md`.
 
 ## Stack at a glance
 
@@ -105,7 +106,7 @@ The key design point is step 3: the **rules are pure functions** (`lib/learning/
 
 ## Where "who is calling" comes from
 
-A real backend knows the caller from the session cookie. The mock layer reads it from the Zustand session store through `lib/api/context.ts` (`currentUsers()`, `changeContext()`). Role checks inside the mock api (`canManage`, `ctx()` in admin) mirror what Express must enforce on every request. The proxy redirects are only UX.
+The real backend knows the caller from the httpOnly session cookie (`kw_sid`); the http layer sends it with every request and ignores the `userId` arguments. The mock layer reads the caller from the Zustand session store through `lib/api/mock/context.ts` (`currentUsers()`, `changeContext()`). Role checks inside the mock api (`canManage`, `ctx()` in admin) mirror what Express must enforce on every request. The proxy redirects are only UX.
 
 ## Conventions worth knowing
 

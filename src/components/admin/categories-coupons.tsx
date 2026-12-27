@@ -8,11 +8,12 @@ import { adminApi } from "@/lib/api/admin";
 import { useAdminCategories, useAdminCoupons } from "@/lib/api/admin-hooks";
 import { useCatalogAction } from "@/lib/api/instructor-hooks";
 import { ApiError } from "@/lib/api";
-import { errorKey } from "@/lib/api/errors";
+import { errorText } from "@/lib/api/errors";
 import { slugify } from "@/lib/slug";
 import { pick } from "@/lib/format";
 import type { Category, Coupon } from "@/lib/schemas";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -43,7 +44,7 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
       await save.run({ slug, name: n, description: mirror(description).en ? mirror(description) : n, icon }, !category);
       toast.success(t(category ? "toast.updated" : "toast.created"));
       onClose();
-    } catch (e) { if (e instanceof ApiError && e.code === "invalid") setError(true); else toast.error(eT(errorKey(e))); }
+    } catch (e) { if (e instanceof ApiError && e.code === "invalid") setError(true); else toast.error(errorText(eT, e)); }
   };
 
   return (
@@ -74,6 +75,7 @@ export function AdminCategories() {
       <header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p></div>
         <Button className="rounded-full" onClick={() => setEditing("new")}><Plus /> {t("add")}</Button></header>
       {!data && <Skeleton className="h-48 rounded-3xl" />}
+      {data?.length === 0 && <EmptyState title={t("emptyTitle")} description={t("emptyBody")} />}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.map((c) => (
           <li key={c.slug} className={cn("flex items-center gap-4 rounded-3xl border bg-card p-4 shadow-card", c.deletedAt && "bg-muted/40")} data-testid="category-row">
@@ -109,7 +111,7 @@ function CouponDialog({ coupon, onClose }: { coupon: Coupon | null; onClose: () 
           {error && <p role="alert" className="text-sm text-destructive">{t("exists")}</p>}
         </div>
         <DialogFooter><Button variant="outline" className="rounded-full" onClick={onClose}>{t("cancel")}</Button>
-          <Button className="rounded-full" disabled={!valid} onClick={async () => { try { await save.run({ code: code.trim().toUpperCase(), percent, active }, !coupon); toast.success(t(coupon ? "toast.updated" : "toast.created")); onClose(); } catch (e) { if (e instanceof ApiError && e.code === "invalid") setError(true); else toast.error(eT(errorKey(e))); } }}>{t("save")}</Button></DialogFooter>
+          <Button className="rounded-full" disabled={!valid} onClick={async () => { try { await save.run({ code: code.trim().toUpperCase(), percent, active }, !coupon); toast.success(t(coupon ? "toast.updated" : "toast.created")); onClose(); } catch (e) { if (e instanceof ApiError && e.code === "invalid") setError(true); else toast.error(errorText(eT, e)); } }}>{t("save")}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -125,6 +127,7 @@ export function AdminCoupons() {
       <header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p></div>
         <Button className="rounded-full" onClick={() => setEditing("new")}><Plus /> {t("add")}</Button></header>
       {!data && <Skeleton className="h-40 rounded-3xl" />}
+      {data?.length === 0 && <EmptyState title={t("emptyTitle")} description={t("emptyBody")} />}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.map((c) => (
           <li key={c.code} className={cn("flex items-center gap-4 rounded-3xl border bg-card p-4 shadow-card", c.deletedAt && "bg-muted/40")} data-testid="coupon-row">

@@ -59,6 +59,6 @@ Tabs:
 - **Preferences**: email notifications, product updates, autoplay next lesson, and theme.
 - **Demo data**: "Reset demo data" wipes the mock database (`studentApi.resetDemo`). This disappears when a backend exists.
 
-## API surface used (all in `lib/api/student.ts`)
+## API surface used (`studentApi`: `lib/api/mock/student.ts` and `lib/api/http/student.ts`)
 
 `getData`, `enroll`, `completeLesson`, `savePosition`, `addNote`, `deleteNote`, `toggleWishlist`, `markNotificationsRead`, `submitReview`, `updateProfile`, `updateSettings`, `submitQuiz`, `checkout`, `getLeaderboard`, `getQa`, `askQuestion`, `replyToQuestion`, `resetDemo`. They all go through one internal helper, `commit(userId, transition, opts)`, which loads the record, applies a pure transition, settles badges/levels, and saves. When an admin is acting as the learner and `opts.audit` is set, the change is written through the audit log instead (so it can be reverted).

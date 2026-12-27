@@ -12,7 +12,7 @@ Commands:
 ```bash
 npm run typecheck     # tsc --noEmit
 npm run lint          # eslint
-npm test              # Vitest, 20 files / 179 tests
+npm test              # Vitest, 25 files / 203 tests
 npm run e2e           # Playwright on the mock: builds the app, serves it on :3200, 97 tests (+10 http-only, skipped)
 PW_API_MODE=http npm run e2e   # Playwright on the REAL backend: see "Running against the real backend" below
 npm run e2e:ui        # Playwright's interactive UI
@@ -86,6 +86,8 @@ Because the mock database is the browser's `localStorage`, each test gets a fres
 | `lib/api/http/catalog.test.ts`, `staff.test.ts` | Query strings, wishlist verbs, progress `day`, instructor/admin routes and verbs, chart dates, the 3-step video upload with a fake XHR |
 | `lib/api/http/coverage.test.ts` | Every mock function has an http counterpart (so nothing silently falls back to the mock) |
 | `components/auth/reset-form.test.tsx`, `components/player/quiz-page.test.tsx`, `stores/stores.test.ts` | Reset-password page, the "this course has no quiz" state, the cart coupon and its v0 migration |
+| `lib/api/errors.test.ts`, `components/static/contact-form.test.tsx` | The "Reference: …" id on server errors; the contact form: sends through the api, hidden honeypot field (a filled trap sends nothing), 429 and 500 messages |
+| `components/admin/audit.test.tsx`, `components/instructor/course-builder.test.tsx`, `components/empty-states.test.tsx` | Audit filters and paging; a new course as an admin (first real instructor, or "create an instructor first"); a fresh server with nothing in it |
 
 ## Running against the real backend
 

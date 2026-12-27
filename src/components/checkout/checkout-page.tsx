@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
-import { errorKey } from "@/lib/api/errors";
+import { packError, unpackError } from "@/lib/api/errors";
 import { useIdempotencyKey } from "@/lib/api/use-idempotency-key";
 import { useOnceAtATime } from "@/lib/hooks/use-once-at-a-time";
 import { studentApi } from "@/lib/api/student";
@@ -79,7 +79,7 @@ function CheckoutForm() {
       // A definite answer (declined, invalid, ...) is stored for that key by the server, so the next attempt needs a new one.
       // Keep the key only when the outcome is unknown (network/5xx, still processing): re-sending it replays the stored result.
       if (!(err instanceof ApiError) || (err.code !== "internal" && err.code !== "requestInProgress")) idem.reset();
-      setError("root", { message: errorKey(err) });
+      setError("root", { message: packError(err) });
     }
   });
 
@@ -101,7 +101,7 @@ function CheckoutForm() {
           </div>
         </div>
 
-        {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">{e(errors.root.message ?? "generic")}</p>}
+        {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive-ink">{unpackError(e, errors.root.message ?? "generic")}</p>}
 
         <section className="space-y-5 rounded-3xl border bg-card p-6 shadow-card">
           <h2 className="font-bold">{t("contact")}</h2>

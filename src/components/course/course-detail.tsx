@@ -255,10 +255,12 @@ export function CourseDetail({ slug }: { slug: string }) {
         </aside>
       </div>
 
-      <section className="container-page space-y-6 pb-8">
-        <h2 className="text-2xl font-bold">{t("related")}</h2>
-        <CourseGrid courses={related} loading={!related} />
-      </section>
+      {related?.length !== 0 && (
+        <section className="container-page space-y-6 pb-8">
+          <h2 className="text-2xl font-bold">{t("related")}</h2>
+          <CourseGrid courses={related} loading={!related} />
+        </section>
+      )}
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 p-3 backdrop-blur lg:hidden">
         <EnrollCard course={course} className="mx-auto max-w-md [&>ul]:hidden [&>div]:justify-center [&>button]:mt-2" />

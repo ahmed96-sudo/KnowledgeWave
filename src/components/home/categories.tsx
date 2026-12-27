@@ -13,6 +13,7 @@ export function Categories() {
   const locale = useLocale();
   const { data: categories } = useCategories();
   const { data: counts } = useCourses({ pageSize: 1 });
+  if (categories?.length === 0) return null; // a fresh server has none: no empty section
 
   return (
     <section className="container-page space-y-10">

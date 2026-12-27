@@ -17,6 +17,7 @@ export function Testimonials() {
   const [i, setI] = useState(0);
   const cur = data?.[i];
   const step = (d: 1 | -1) => data && setI((x) => (x + d + data.length) % data.length);
+  if (data?.length === 0) return null; // testimonials have no admin screen: they start empty
 
   return (
     <section className="container-page space-y-10">

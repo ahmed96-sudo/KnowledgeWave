@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { errorKey } from "./errors";
+import { errorText } from "./errors";
 import { instructorApi } from "./instructor";
 import { useSession } from "@/stores/session";
 
@@ -27,7 +27,7 @@ export function useCatalogAction<A extends unknown[], R>(fn: (...args: A) => Pro
   const m = useMutation({
     mutationFn: (args: A) => fn(...args),
     onSuccess: () => qc.invalidateQueries(),
-    onError: (err) => { if (!opts.handled) toast.error(e(errorKey(err))); },
+    onError: (err) => { if (!opts.handled) toast.error(errorText(e, err)); },
   });
   return { run: (...args: A) => m.mutateAsync(args), isPending: m.isPending };
 }

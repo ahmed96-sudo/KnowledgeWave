@@ -41,7 +41,8 @@ The component `RequireRole` (`components/shared/area-shell.tsx`) and `RequireUse
 - `api.login` looks up the account by email (case-insensitive, ignoring deleted accounts), compares the password, rejects banned accounts with `ApiError("banned")`.
 - `api.register` rejects an existing email with `emailTaken`. Registering as an instructor also creates a public instructor profile (`uniqueSlug` of the name).
 - `api.changePassword` verifies the current password.
-- Passwords are stored in clear text in the mock account registry. This is a demo; the real backend must hash them (argon2 or bcrypt).
+- Mock mode only: passwords are stored in clear text in the browser's account registry (a demo). The real backend hashes them and sets an httpOnly session cookie; the client then keeps only a non-sensitive role hint cookie (`kw_session`, `kw_actor`) for the proxy's redirects. In http mode `GET /auth/me` rebuilds the session on every page load, and a banned, deleted or expired session is rejected on the next request (`lib/api/http/client.ts` → `onAuthLost`, `SessionGuard`).
+- Password reset: `/reset-password?token=…` (link valid 10 minutes, single use). While acting as another user, changing the password changes the real admin's password (the form says so).
 - `markSignOut()` (`lib/auth/signout-flag.ts`): set just before an intentional sign-out so a protected page doesn't bounce through `/login?next=…` while the app navigates home.
 
 ## Bans, deletions and role changes ("next page load")
@@ -65,7 +66,7 @@ While acting:
 - the whole app behaves as the target (their courses, their learner data),
 - `ActingBanner` (`components/admin/acting-banner.tsx`) shows a floating pill with an **Exit** button,
 - `/admin` stays reachable (the proxy honours `kw_actor`),
-- actions are written to the audit log as "admin, acting as X" (`changeContext()` in `lib/api/context.ts`), and are revertible.
+- actions are written to the audit log as "admin, acting as X" (`changeContext()` in `lib/api/mock/context.ts`; the backend audits it itself), and are revertible.
 
 `exitActAs` restores the admin.
 

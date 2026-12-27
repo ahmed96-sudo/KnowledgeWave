@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api";
-import { errorKey } from "@/lib/api/errors";
+import { packError, unpackError } from "@/lib/api/errors";
 import { ResetPasswordSchema, type ResetPasswordInput } from "@/lib/schemas";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -32,7 +32,7 @@ export function ResetForm() {
     );
   }
   const expired = (
-    <div role="alert" className="space-y-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+    <div role="alert" className="space-y-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive-ink">
       <p>{e("resetLinkExpired")}</p>
       <Link href="/forgot-password" className="font-semibold underline">{t("pages.forgot.title")}</Link>
     </div>
@@ -44,13 +44,13 @@ export function ResetForm() {
       await api.resetPassword(token, v.next);
       setDone(true);
     } catch (err) {
-      setError("root", { message: err instanceof ApiError && err.code === "invalid" ? "resetLinkExpired" : errorKey(err) });
+      setError("root", { message: err instanceof ApiError && err.code === "invalid" ? "resetLinkExpired" : packError(err) });
     }
   };
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      {errors.root && (errors.root.message === "resetLinkExpired" ? expired : <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{e(errors.root.message ?? "generic")}</p>)}
+      {errors.root && (errors.root.message === "resetLinkExpired" ? expired : <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive-ink">{unpackError(e, errors.root.message ?? "generic")}</p>)}
       <div className="space-y-2">
         <Label htmlFor="next">{t("newPassword")}</Label>
         <PasswordInput id="next" autoComplete="new-password" aria-invalid={!!errors.next} {...register("next")} />

@@ -44,6 +44,8 @@ export function PopularCourses() {
     el.scrollBy({ left: dir * (rtl ? -1 : 1) * el.clientWidth, behavior: "smooth" });
   };
 
+  if (data?.items.length === 0) return null; // nothing to show on a fresh server
+
   return (
     <section className="container-page space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -64,6 +66,7 @@ export function PopularCourses() {
         ref={ref}
         onScroll={measure}
         tabIndex={0}
+        role="region"
         aria-label={t("title")}
         className="-my-6 flex snap-x snap-mandatory gap-6 overflow-x-auto py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >

@@ -103,17 +103,16 @@ All page files follow the same pattern: metadata, `setRequestLocale`, render one
 
 | File | Purpose |
 | --- | --- |
-| `index.ts` | `api` (public: courses, categories, instructors, reviews, roadmaps, search, login, register, checkSession, changePassword) and `ApiError`. *modified* |
-| `student.ts` | `studentApi`: everything a learner does, through the `commit` helper. |
-| `student-hooks.ts` | `useUserData`, `useAction`, `useEffectToasts`: query/mutation wrappers and the XP/badge/certificate toasts. |
-| `instructor.ts` | `instructorApi`: own courses, builder save, status, delete, dashboard, students, questions, analytics. |
-| `instructor-hooks.ts` | Query hooks for the above and `useCatalogAction` (invalidate everything after a write). |
-| `admin.ts` | `adminApi`: overview, users, orders, reviews, courses, categories, coupons, audit, revert. |
-| `admin-hooks.ts` | Query hooks for admin lists. |
-| `hooks.ts` | Public query hooks (`useCourses`, `useCourse`, `useSearch`…). *modified* |
-| `context.ts` | Who is calling: `currentUsers()` and `changeContext()` (reads the session store; a backend reads the cookie instead). |
-| `delay.ts` | Fake network latency (disabled in tests). |
-| `api.test.ts`, `roles.test.ts` | Tests for the public api and the role rules. |
+| `index.ts`, `student.ts`, `instructor.ts`, `admin.ts` | The façades components import: `api`, `studentApi`, `instructorApi`, `adminApi`. They return the mock or the http implementation by `NEXT_PUBLIC_API_MODE` (`isHttpMode`). |
+| `errors.ts` | `ApiError` (shared by both modes: `code`, `details`, `status`, request id), the error codes, and the message helpers (`errorKey`, `errorText`, `packError`/`unpackError`). |
+| `types.ts` | `CallOpts` (the optional `idempotencyKey` last argument of mutating calls). |
+| `use-idempotency-key.ts` | `newKey`, `createKeyHolder` and `useIdempotencyKey`: one key per user intention. |
+| `server-catalog.ts` | Server-side reads for page metadata and static params (mock data or the backend). |
+| `mock/` | The in-browser implementations (`index.ts`, `student.ts`, `instructor.ts`, `admin.ts`), `context.ts` (who is calling), `delay.ts`. |
+| `http/client.ts` | The only code that talks to the backend: `/api` base, cookies, CSRF header, error mapping, retries with the same idempotency key, the "session lost" and "still processing" hooks. |
+| `http/index.ts`, `catalog.ts`, `student.ts`, `instructor.ts`, `admin.ts`, `upload.ts` | The http implementations (auth, public catalog, learner, instructor, admin, the 3-step video upload). `fallback.ts` is a helper for migrating piece by piece. |
+| `hooks.ts`, `student-hooks.ts`, `instructor-hooks.ts`, `admin-hooks.ts` | TanStack Query wrappers; `useAction` and `useCatalogAction` also show error toasts and refresh cached data; `useQuiz`. |
+| `*.test.ts`, `http/*.test.ts` | Mock role rules and public api; http request shapes, retries, keys, upload, coverage guard. |
 
 ### `lib/data/`
 

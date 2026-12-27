@@ -99,4 +99,16 @@ describe("video upload (3 steps)", () => {
     stub(res({ assetId: "as2", uploadUrl: "/u", method: "PUT", headers: {} }, 201));
     await expect(httpUploadVideo(file, () => {})).rejects.toBeInstanceOf(UploadError);
   });
+
+  it("cancelling aborts the PUT and reports 'cancelled' (not a failure)", async () => {
+    class HangingXhr extends FakeXhr { send() { /* never finishes */ } abort() { this.onabort?.(); } }
+    vi.stubGlobal("XMLHttpRequest", HangingXhr);
+    stub(res({ assetId: "as3", uploadUrl: "/u", method: "PUT", headers: {} }, 201));
+    const controller = new AbortController();
+    const upload = httpUploadVideo(file, () => {}, controller.signal);
+    await vi.waitFor(() => expect(HangingXhr.last).toBeDefined());
+    await new Promise((r) => setTimeout(r, 0));
+    controller.abort();
+    await expect(upload).rejects.toMatchObject({ reason: "cancelled" });
+  });
 });

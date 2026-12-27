@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
-import { errorKey } from "@/lib/api/errors";
+import { errorText } from "@/lib/api/errors";
 import { useInstructors } from "@/lib/api/hooks";
 import { useIdempotencyKey } from "@/lib/api/use-idempotency-key";
 import { useOnceAtATime } from "@/lib/hooks/use-once-at-a-time";
@@ -62,7 +62,7 @@ function BuilderForm({ initial, backHref, defaultInstructorId }: { initial?: Cou
       // The server runs the same checks: 422 `validation` lists `{ step, key }` pairs, shown exactly like the local ones.
       const issues = err instanceof ApiError && err.code === "validation" && Array.isArray(err.details)
         ? (err.details as Partial<Issue>[]).filter((d): d is Issue => !!d.step && !!d.key) : [];
-      if (issues.length) showIssues(issues); else toast.error(e(errorKey(err)));
+      if (issues.length) showIssues(issues); else toast.error(errorText(e, err));
     }
   });
 

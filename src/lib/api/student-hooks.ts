@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { createElement } from "react";
 import { toast } from "sonner";
 import { studentApi } from "./student";
-import { errorKey } from "./errors";
+import { errorText } from "./errors";
 import { useSession } from "@/stores/session";
 import { BADGES, computeStats } from "@/lib/learning/gamification";
 import type { Effects } from "@/lib/learning/actions";
@@ -75,7 +75,7 @@ export function useAction<A extends unknown[], R>(fn: (userId: string, ...args: 
       return fn(user.id, ...args);
     },
     // Failures toast unless the caller shows its own message (`handled`) or it is a background save (`silent`).
-    onError: (err) => { if (!opts.silent && !opts.handled) toast.error(e(errorKey(err))); },
+    onError: (err) => { if (!opts.silent && !opts.handled) toast.error(errorText(e, err)); },
     onSuccess: (res) => {
       if (opts.silent) return;
       void qc.invalidateQueries({ queryKey: ["userData"] });

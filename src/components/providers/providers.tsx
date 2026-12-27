@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { api, isHttpMode } from "@/lib/api";
-import { onAuthLost } from "@/lib/api/http/client";
+import { onAuthLost, onStillProcessing } from "@/lib/api/http/client";
 import { useSession, useSessionReady } from "@/stores/session";
 import { useCart } from "@/stores/cart";
 import { usePrefs } from "@/stores/prefs";
@@ -21,6 +21,21 @@ function StoreHydration() {
     void useCart.persist.rehydrate();
     void usePrefs.persist.rehydrate();
   }, []);
+  return null;
+}
+
+/** While the server is still running a request we already sent (same key), show "Still processing…" instead of an error. */
+function StillProcessingNotice() {
+  const t = useTranslations("errors");
+  useEffect(() => {
+    let active = 0;
+    onStillProcessing((on) => {
+      active += on ? 1 : -1;
+      if (active > 0) toast.loading(t("requestInProgress"), { id: "still-processing" });
+      else toast.dismiss("still-processing");
+    });
+    return () => onStillProcessing(null);
+  }, [t]);
   return null;
 }
 
@@ -95,6 +110,7 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
         <TooltipProvider>
           <StoreHydration />
           <SessionGuard />
+          <StillProcessingNotice />
           <ResetCacheOnUserChange />
           {children}
           <Toaster position={dir === "rtl" ? "bottom-left" : "bottom-right"} richColors closeButton />

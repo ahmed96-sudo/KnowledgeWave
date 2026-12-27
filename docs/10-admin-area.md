@@ -1,6 +1,6 @@
 # 10 · Admin area
 
-Routes: `src/app/[locale]/(site)/(admin)/admin/…`. Components: `src/components/admin/`. API: `src/lib/api/admin.ts` (`adminApi`) and `admin-hooks.ts`.
+Routes: `src/app/[locale]/(site)/(admin)/admin/…`. Components: `src/components/admin/`. API: `adminApi` (façade `src/lib/api/admin.ts`; implementations in `lib/api/mock/admin.ts` and `lib/api/http/admin.ts`) and `admin-hooks.ts`.
 
 Access: role `admin`, or any user while the `kw_actor=admin` cookie is set (an admin acting as someone else). Every function in `adminApi` begins with `ctx()`, which throws `ApiError("forbidden")` unless the **real** signed-in user is an admin. (A backend must repeat this check on every admin endpoint.)
 

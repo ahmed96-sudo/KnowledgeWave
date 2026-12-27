@@ -1,4 +1,4 @@
-import type { LoginInput, RegisterInput, User } from "@/lib/schemas";
+import type { ContactInput, LoginInput, RegisterInput, User } from "@/lib/schemas";
 import { ApiError } from "../errors";
 import { http } from "./client";
 import { httpCatalog } from "./catalog";
@@ -9,6 +9,9 @@ export const httpApi = {
   login: (input: LoginInput) => http<User>("POST", "/auth/login", input),
   register: (input: RegisterInput) => http<User>("POST", "/auth/register", input),
   logout: () => http("POST", "/auth/logout"),
+  /** Guests have no account to scope an idempotency key to; the API rate limits and drops duplicate messages instead. */
+  sendContact: (input: ContactInput) => http("POST", "/contact", input),
+  subscribe: (email: string) => http("POST", "/newsletter", { email }),
   validateCoupon: (code: string) => http<{ code: string; percent: number }>("POST", "/coupons/validate", { code }),
   forgotPassword: (email: string) => http("POST", "/auth/forgot-password", { email }),
   resetPassword: (token: string, next: string) => http("POST", "/auth/reset-password", { token, next }),

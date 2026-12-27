@@ -7,11 +7,12 @@ type Init = { assetId: string; uploadUrl: string; method: string; headers: Recor
 
 /** Why an upload failed, in the vocabulary the video field already shows (`type`, `empty`, `size`) plus a generic `failed`. */
 export class UploadError extends Error {
-  constructor(public reason: "type" | "empty" | "size" | "failed") { super(reason); }
+  constructor(public reason: "type" | "empty" | "size" | "failed" | "cancelled") { super(reason); }
 }
 
 const REASONS = ["type", "empty", "size"] as const;
 function toUploadError(err: unknown): UploadError {
+  if (err instanceof DOMException && err.name === "AbortError") return new UploadError("cancelled");
   if (err instanceof ApiError && err.code === "validation" && Array.isArray(err.details)) {
     const m = (err.details[0] as { message?: string } | undefined)?.message;
     const reason = REASONS.find((r) => r === m);
@@ -30,9 +31,11 @@ const UPLOAD_ORIGIN = (process.env.NEXT_PUBLIC_UPLOAD_ORIGIN ?? "").replace(/\/+
 export const uploadTarget = (uploadUrl: string) => (uploadUrl.startsWith("/") ? UPLOAD_ORIGIN + uploadUrl : uploadUrl);
 
 /** Step 2: PUT the raw bytes with XHR (fetch has no upload progress), with the session cookie. */
-function putFile(init: Init, file: File, onProgress: (percent: number) => void): Promise<void> {
+function putFile(init: Init, file: File, onProgress: (percent: number) => void, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new UploadError("cancelled"));
     const xhr = new XMLHttpRequest();
+    signal?.addEventListener("abort", () => xhr.abort(), { once: true });
     xhr.open(init.method, uploadTarget(init.uploadUrl));
     xhr.withCredentials = true;
     for (const [k, v] of Object.entries(init.headers)) xhr.setRequestHeader(k, v);
@@ -45,7 +48,7 @@ function putFile(init: Init, file: File, onProgress: (percent: number) => void):
       reject(toUploadError(new ApiError((body?.error?.code as ApiError["code"]) ?? "internal", { details: body?.error?.details, status: xhr.status })));
     };
     xhr.onerror = () => reject(new UploadError("failed"));
-    xhr.onabort = () => reject(new UploadError("failed"));
+    xhr.onabort = () => reject(new UploadError(signal?.aborted ? "cancelled" : "failed"));
     xhr.send(file);
   });
 }
@@ -54,17 +57,17 @@ function putFile(init: Init, file: File, onProgress: (percent: number) => void):
  * Upload in 3 steps: ask for an upload slot, PUT the bytes (with progress), tell the server it is done.
  * Duration and the poster frame are read from the file in the browser first (the server has no ffprobe).
  */
-export async function httpUploadVideo(file: File, onProgress: (percent: number) => void): Promise<UploadResult> {
+export async function httpUploadVideo(file: File, onProgress: (percent: number) => void, signal?: AbortSignal): Promise<UploadResult> {
   const meta = await readVideoMeta(file).catch(() => ({ durationSec: 60, thumbnail: undefined as string | undefined }));
   let init: Init;
   try {
-    init = await http<Init>("POST", "/uploads/videos", { fileName: file.name, mimeType: file.type, sizeBytes: file.size });
+    init = await http<Init>("POST", "/uploads/videos", { fileName: file.name, mimeType: file.type, sizeBytes: file.size }, { signal });
   } catch (err) { throw toUploadError(err); }
   onProgress(0);
-  await putFile(init, file, onProgress);
+  await putFile(init, file, onProgress, signal);
   let done: UploadResult;
   try {
-    done = await http<UploadResult>("POST", `/uploads/videos/${encodeURIComponent(init.assetId)}/complete`, { durationSec: meta.durationSec, thumbnail: meta.thumbnail });
+    done = await http<UploadResult>("POST", `/uploads/videos/${encodeURIComponent(init.assetId)}/complete`, { durationSec: meta.durationSec, thumbnail: meta.thumbnail }, { signal });
   } catch (err) { throw toUploadError(err); }
   onProgress(100);
   return { assetId: done.assetId, mimeType: done.mimeType, durationSec: done.durationSec, thumbnail: done.thumbnail ?? meta.thumbnail };

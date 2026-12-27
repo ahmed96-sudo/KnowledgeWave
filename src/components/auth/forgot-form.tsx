@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { errorKey } from "@/lib/api/errors";
+import { packError, unpackError } from "@/lib/api/errors";
 import { ForgotSchema, type ForgotInput } from "@/lib/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,9 +30,9 @@ export function ForgotForm() {
   }
   return (
     <form noValidate onSubmit={handleSubmit(async (v) => {
-      try { await api.forgotPassword(v.email); setSent(true); } catch (err) { setError("root", { message: errorKey(err) }); }
+      try { await api.forgotPassword(v.email); setSent(true); } catch (err) { setError("root", { message: packError(err) }); }
     })} className="space-y-5">
-      {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{e(errors.root.message ?? "generic")}</p>}
+      {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive-ink">{unpackError(e, errors.root.message ?? "generic")}</p>}
       <div className="space-y-2">
         <Label htmlFor="email">{t("email")}</Label>
         <Input id="email" type="email" autoComplete="email" className="h-11" aria-invalid={!!errors.email} {...register("email")} />

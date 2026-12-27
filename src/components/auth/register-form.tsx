@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { GraduationCap, Presentation } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { errorKey } from "@/lib/api/errors";
+import { packError, unpackError } from "@/lib/api/errors";
 import { RegisterSchema, type RegisterInput } from "@/lib/schemas";
 import { useSession } from "@/stores/session";
 import { Button } from "@/components/ui/button";
@@ -30,14 +30,14 @@ export function RegisterForm() {
       toast.success(t("accountCreated"));
       router.push("/dashboard");
     } catch (err) {
-      setError("root", { message: errorKey(err) });
+      setError("root", { message: packError(err) });
     }
   };
 
   return (
     <div className="space-y-6">
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{e(errors.root.message ?? "generic")}</p>}
+        {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive-ink">{unpackError(e, errors.root.message ?? "generic")}</p>}
         <Controller control={control} name="role" render={({ field }) => (
           <fieldset className="space-y-2">
             <legend className="mb-2 text-sm font-medium">{t("iAm")}</legend>

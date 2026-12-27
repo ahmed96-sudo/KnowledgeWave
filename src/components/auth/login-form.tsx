@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, isHttpMode } from "@/lib/api";
-import { errorKey } from "@/lib/api/errors";
+import { packError, unpackError } from "@/lib/api/errors";
 import { LoginSchema, type LoginInput } from "@/lib/schemas";
 import { demoUsers, DEMO_PASSWORD } from "@/lib/mock-data";
 import { useSession } from "@/stores/session";
@@ -35,7 +35,7 @@ export function LoginForm() {
       toast.success(t("welcomeBack", { name: user.name }));
       router.push(safeNext());
     } catch (err) {
-      setError("root", { message: errorKey(err) });
+      setError("root", { message: packError(err) });
     }
   };
 
@@ -46,7 +46,7 @@ export function LoginForm() {
   return (
     <div className="space-y-6">
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{e(errors.root.message ?? "generic")}</p>}
+        {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive-ink">{unpackError(e, errors.root.message ?? "generic")}</p>}
         <div className="space-y-2">
           <Label htmlFor="email">{t("email")}</Label>
           <Input id="email" type="email" autoComplete="email" className="h-11" aria-invalid={!!errors.email} {...register("email")} />

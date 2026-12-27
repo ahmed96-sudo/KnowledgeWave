@@ -13,6 +13,7 @@ export function RoadmapsTeaser() {
   const t = useTranslations("home.roadmaps");
   const locale = useLocale();
   const { data } = useRoadmaps();
+  if (data?.length === 0) return null; // roadmaps have no admin screen: they start empty
   return (
     <section className="container-page space-y-10">
       <SectionHeading title={t("title")} description={t("description")} />

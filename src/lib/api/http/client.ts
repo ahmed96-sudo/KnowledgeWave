@@ -12,6 +12,11 @@ type AuthLost = (code: "banned" | "gone" | "unauthenticated") => void;
 let authLost: AuthLost | null = null;
 export const onAuthLost = (fn: AuthLost | null) => { authLost = fn; };
 
+/** Called with `true` while a request waits on a `409 requestInProgress` (the server is still running the same key) and `false` when it ends. */
+type Notice = (active: boolean) => void;
+let stillProcessing: Notice | null = null;
+export const onStillProcessing = (fn: Notice | null) => { stillProcessing = fn; };
+
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
@@ -21,15 +26,21 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
  * every second up to 10 times), so a retry can never run the action twice. Without a key nothing is retried.
  */
 export async function http<T = void>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, opts: HttpOptions = {}): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await send<T>(method, path, body, opts);
-    } catch (err) {
-      if (!opts.idempotencyKey || !(err instanceof ApiError)) throw err;
-      const inProgress = err.code === "requestInProgress";
-      if (!(inProgress ? attempt < 10 : err.code === "internal" && attempt < 2)) throw err;
-      await sleep(inProgress ? 1000 : 500 * 2 ** attempt);
+  let waiting = false;
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await send<T>(method, path, body, opts);
+      } catch (err) {
+        if (!opts.idempotencyKey || !(err instanceof ApiError)) throw err;
+        const inProgress = err.code === "requestInProgress";
+        if (!(inProgress ? attempt < 10 : err.code === "internal" && attempt < 2)) throw err;
+        if (inProgress && !waiting) { waiting = true; stillProcessing?.(true); } // tell the user instead of showing an error
+        await sleep(inProgress ? 1000 : 500 * 2 ** attempt);
+      }
     }
+  } finally {
+    if (waiting) stillProcessing?.(false);
   }
 }
 

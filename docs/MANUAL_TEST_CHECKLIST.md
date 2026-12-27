@@ -48,6 +48,7 @@ time-based behaviour, layout with real data, and Arabic. Tick it before a releas
 ## Commerce
 
 - [ ] Add paid courses to the cart; coupons `WAVE10` / `STUDENT20` apply; an unknown code says it isn't valid.
+- [ ] Contact form and footer newsletter: submitting sends the message (check Mailpit: the contact mail goes to `CONTACT_TO`); the hidden field is not reachable with the keyboard.
 - [ ] Pay with the success card: receipt page, courses appear in "My courses", notification arrives.
 - [ ] Declined card shows the message and creates no order; then paying with a good card on the **same cart** works.
 - [ ] Double-click **Pay**: exactly one order.
@@ -58,10 +59,13 @@ time-based behaviour, layout with real data, and Arabic. Tick it before a releas
 - [ ] Dashboard, students, questions, analytics show real (small) numbers with no "demo" labels; empty states are friendly on a new instructor.
 - [ ] Create a course with a YouTube lesson and an **uploaded video** (50 MB MP4): progress bar moves, the video plays for a learner
       with seeking, and a learner who isn't enrolled cannot stream it.
+- [ ] Start a large upload and press **Cancel upload**: it stops, no error, the field is back to empty; the note says unfinished uploads are discarded after a day.
 - [ ] Upload a `.txt` renamed to `.mp4`, an empty file, and a file over **500 MB**: each is refused with its own message.
 - [ ] A 500 MB upload completes (`E2E_BIG_UPLOAD=1 PW_API_MODE=http npx playwright test e2e/http-flows.spec.ts` automates it).
 - [ ] Publish, unpublish, delete; a draft is invisible to the public; double-click Publish creates one course.
 - [ ] Reply to a question; mark it resolved.
+- [ ] Admin → new course: the instructor dropdown starts on a real instructor; with no instructors at all it says "Create an instructor first".
+- [ ] Slow request: while a retried checkout is still being processed by the server, a "Still processing…" toast shows instead of an error.
 
 ## Admin
 
@@ -72,6 +76,7 @@ time-based behaviour, layout with real data, and Arabic. Tick it before a releas
       (double click = one refund; access removed).
 - [ ] Reviews: hide/restore (the course rating does not change; the page says so).
 - [ ] Categories and coupons: create, edit, delete, restore; creating a duplicate shows the inline error.
+- [ ] **Audit**: filter by type, data type and person; with more than 20 entries the pager appears and a filter returns to page 1.
 - [ ] **Audit**: revert a change; revert it again (= redo); revert an older change after a newer one → conflict dialog with the server's
       reason → "Revert anyway"; a stale list entry says "already reverted".
 
@@ -82,7 +87,8 @@ time-based behaviour, layout with real data, and Arabic. Tick it before a releas
 - [ ] 390 px phone width: no horizontal scroll on learner, instructor and admin pages.
 - [ ] **Fresh server** (`npm run seed:base` only, no demo data): home, catalog, roadmaps, instructors, testimonials, orders and
       dashboards show empty states instead of errors.
-- [ ] Failed requests: stop the backend and click around: toasts say something went wrong; a 500 shows a reference id (Phase 6).
+- [ ] Failed requests: stop the backend and click around: toasts say something went wrong. A server error (500) also says "Reference: …"; that id is in the backend log line of the request (`X-Request-Id`).
+- [ ] Rate limit: submit the contact form 6 times in an hour (limit 5): the 6th says "Too many attempts". Same for 11 wrong logins.
 
 ## Automated runs
 

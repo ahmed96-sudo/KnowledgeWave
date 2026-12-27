@@ -1,6 +1,6 @@
 # 09 · Instructor area
 
-Routes: `src/app/[locale]/(site)/(instructor)/instructor/…`. Components: `src/components/instructor/`. API: `src/lib/api/instructor.ts` (`instructorApi`) and `instructor-hooks.ts`.
+Routes: `src/app/[locale]/(site)/(instructor)/instructor/…`. Components: `src/components/instructor/`. API: `instructorApi` (façade `src/lib/api/instructor.ts`; `lib/api/mock/` and `lib/api/http/`) and `instructor-hooks.ts`.
 
 Access: instructors and admins (an admin acting as an instructor sees that instructor's data). A user's `instructorId` links their account to a public instructor profile; courses belong to an `instructorId`. Rule in the API (`canManage`): admins can manage any course, instructors only their own; otherwise `ApiError("forbidden")`.
 
