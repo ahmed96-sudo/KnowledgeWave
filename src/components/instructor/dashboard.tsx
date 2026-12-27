@@ -5,6 +5,7 @@ import { BookOpen, DollarSign, MessagesSquare, Plus, Star, Users } from "lucide-
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useInstructorDashboard } from "@/lib/api/instructor-hooks";
+import { isHttpMode } from "@/lib/api";
 import { useSession } from "@/stores/session";
 import { formatCurrency, formatDate, formatNumber, pick } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export function InstructorDashboard() {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={<Users className="size-5" />} label={t("students")} value={formatNumber(totals.students, locale)} sub={t("demoNote")} />
+        <StatCard icon={<Users className="size-5" />} label={t("students")} value={formatNumber(totals.students, locale)} sub={isHttpMode ? undefined : t("demoNote")} />
         <StatCard icon={<DollarSign className="size-5" />} label={t("revenue")} value={formatCurrency(totals.revenue30, locale)} sub={t("revenueNote")} />
         <StatCard icon={<Star className="size-5" />} label={t("rating")} value={totals.rating ? formatNumber(Math.round(totals.rating * 10) / 10, locale) : "—"} />
         <StatCard icon={<BookOpen className="size-5" />} label={t("courses")} value={formatNumber(data.courses.length, locale)} sub={t("courseSplit", { published: totals.published, drafts: totals.drafts })} />

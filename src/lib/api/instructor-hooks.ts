@@ -1,6 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { errorKey } from "./errors";
 import { instructorApi } from "./instructor";
 import { useSession } from "@/stores/session";
 
@@ -13,9 +16,18 @@ export const useInstructorQuestions = () => { const id = useUserId(); return use
 export const useCourseAnalytics = (slug: string | undefined) => useQuery({ queryKey: ["instructor", "analytics", slug], queryFn: () => instructorApi.analytics(slug!), enabled: !!slug });
 export const useCourseForEdit = (slug: string | undefined) => useQuery({ queryKey: ["instructor", "edit", slug], queryFn: () => instructorApi.getForEdit(slug!), enabled: !!slug, retry: false });
 
-/** Wraps a catalog-changing API call and refreshes every cached query afterwards (the data set is small). */
-export function useCatalogAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
+/**
+ * Wraps a catalog-changing API call and refreshes every cached query afterwards (the data set is small).
+ * A failure shows an error toast (forbidden, emailTaken, rate limit, network...) unless the caller shows its own: `{ handled: true }`.
+ * The error is still thrown, so `await run(); toast.success()` never reports success after a failure.
+ */
+export function useCatalogAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>, opts: { handled?: boolean } = {}) {
   const qc = useQueryClient();
-  const m = useMutation({ mutationFn: (args: A) => fn(...args), onSuccess: () => qc.invalidateQueries() });
+  const e = useTranslations("errors");
+  const m = useMutation({
+    mutationFn: (args: A) => fn(...args),
+    onSuccess: () => qc.invalidateQueries(),
+    onError: (err) => { if (!opts.handled) toast.error(e(errorKey(err))); },
+  });
   return { run: (...args: A) => m.mutateAsync(args), isPending: m.isPending };
 }

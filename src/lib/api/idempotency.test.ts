@@ -71,3 +71,15 @@ describe("http retries (only with a key, always the same key)", () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("keyFor (same body = same key)", () => {
+  it("reuses the key for an identical request and renews it when the body changes or after reset", () => {
+    const h = createKeyHolder();
+    const a = h.keyFor('{"t":1}');
+    expect(h.keyFor('{"t":1}')).toBe(a);
+    const b = h.keyFor('{"t":2}');
+    expect(b).not.toBe(a);
+    h.reset();
+    expect(h.keyFor('{"t":2}')).not.toBe(b);
+  });
+});

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { CheckCircle2, FileVideo, Link2, UploadCloud } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MAX_VIDEO_BYTES, parseYouTubeUrl, validateVideoFile, youtubeThumb } from "@/lib/builder/draft";
-import { uploadVideo } from "@/lib/storage/upload";
+import { UploadError, uploadVideo } from "@/lib/storage/upload";
 import type { VideoSource } from "@/lib/schemas";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -41,8 +41,9 @@ export function VideoField({ value, thumbnail, durationSec, onChange }: { value:
     try {
       const r = await uploadVideo(f, setProgress);
       onChange({ video: { type: "upload", assetId: r.assetId, mimeType: r.mimeType }, durationSec: r.durationSec, thumbnail: r.thumbnail });
-    } catch {
-      setError("failed"); setProgress(null);
+    } catch (err) {
+      // The server re-checks type/size/empty; show the same message as the local check.
+      setError(err instanceof UploadError ? err.reason : "failed"); setProgress(null);
     }
   };
 

@@ -10,6 +10,7 @@ import { uniqueSlug } from "@/lib/slug";
 import { newId } from "@/lib/learning/actions";
 import { wait } from "./delay";
 import { ApiError } from "../errors";
+import type { CallOpts } from "../types";
 import { changeContext, currentUsers } from "./context";
 
 /** Admins (real or acting) can manage anything; instructors only their own courses. */
@@ -58,7 +59,7 @@ export const mockInstructorApi = {
   },
 
   /** Creates (new slug) or updates a course. Admin edits are audited and revertible. */
-  async saveCourse(draft: Draft, opts: { slug?: string; creatorName: string }): Promise<Course> {
+  async saveCourse(draft: Draft, opts: { slug?: string; creatorName: string } & CallOpts): Promise<Course> {
     await wait(250);
     assertManage(draft.instructorId);
     const existing = opts.slug ? getCourseAny(opts.slug) : undefined;

@@ -5,10 +5,14 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
+import { ApiError } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
 import { useInstructors } from "@/lib/api/hooks";
+import { useIdempotencyKey } from "@/lib/api/use-idempotency-key";
+import { useOnceAtATime } from "@/lib/hooks/use-once-at-a-time";
 import { instructorApi } from "@/lib/api/instructor";
 import { useCatalogAction, useCourseForEdit } from "@/lib/api/instructor-hooks";
-import { draftFromCourse, emptyDraft, validateDraft, type Draft, type Step } from "@/lib/builder/draft";
+import { draftFromCourse, emptyDraft, validateDraft, type Draft, type Issue, type Step } from "@/lib/builder/draft";
 import { pick } from "@/lib/format";
 import type { Course, CourseStatus } from "@/lib/schemas";
 import { useSession } from "@/stores/session";
@@ -27,7 +31,11 @@ function BuilderForm({ initial, backHref }: { initial?: Course; backHref: string
   const user = useSession((s) => s.user);
   const realUser = useSession((s) => s.realUser);
   const { data: instructors } = useInstructors();
-  const save = useCatalogAction(instructorApi.saveCourse);
+  const save = useCatalogAction(instructorApi.saveCourse, { handled: true });
+  const e = useTranslations("errors");
+  // New course: one key per identical request, so a retry/double click can't create two courses. A changed draft is a new request.
+  const idem = useIdempotencyKey();
+  const once = useOnceAtATime();
   const isAdmin = (realUser ?? user)?.role === "admin";
   const [draft, setDraft] = useState<Draft>(() => (initial ? draftFromCourse(initial) : emptyDraft(user?.instructorId ?? "omar-haddad")));
   const [step, setStep] = useState<Step>("basics");
@@ -38,15 +46,25 @@ function BuilderForm({ initial, backHref }: { initial?: Course; backHref: string
   const issueSteps = new Set(issuesFor(tried ? "publish" : "draft").map((i) => i.step));
   const index = STEPS.indexOf(step);
 
-  const persist = async (status: CourseStatus) => {
+  const showIssues = (issues: Issue[]) => { setTried(true); setStep(issues[0].step); toast.error(t("fixIssues", { count: issues.length })); };
+
+  const persist = once(async (status: CourseStatus) => {
     const next = { ...draft, status };
     const issues = validateDraft(next, status === "published" ? "publish" : "draft");
-    if (issues.length) { setTried(true); setStep(issues[0].step); toast.error(t("fixIssues", { count: issues.length })); return; }
+    if (issues.length) { showIssues(issues); return; }
     const owner = instructors?.find((i) => i.id === next.instructorId);
-    const course = await save.run(next, { slug: initial?.slug, creatorName: owner ? pick(owner.name, "en") : user?.name ?? "Instructor" });
-    toast.success(t(initial && status !== "draft" ? "savedChanges" : status === "published" ? "published" : "savedDraft", { title: pick(course.title, locale) }));
-    router.push(backHref);
-  };
+    try {
+      const course = await save.run(next, { slug: initial?.slug, creatorName: owner ? pick(owner.name, "en") : user?.name ?? "Instructor", idempotencyKey: initial ? undefined : idem.keyFor(JSON.stringify(next)) });
+      idem.reset();
+      toast.success(t(initial && status !== "draft" ? "savedChanges" : status === "published" ? "published" : "savedDraft", { title: pick(course.title, locale) }));
+      router.push(backHref);
+    } catch (err) {
+      // The server runs the same checks: 422 `validation` lists `{ step, key }` pairs, shown exactly like the local ones.
+      const issues = err instanceof ApiError && err.code === "validation" && Array.isArray(err.details)
+        ? (err.details as Partial<Issue>[]).filter((d): d is Issue => !!d.step && !!d.key) : [];
+      if (issues.length) showIssues(issues); else toast.error(e(errorKey(err)));
+    }
+  });
 
   return (
     <div className="space-y-6">

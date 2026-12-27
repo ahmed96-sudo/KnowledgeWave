@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { createElement } from "react";
 import { toast } from "sonner";
 import { studentApi } from "./student";
+import { errorKey } from "./errors";
 import { useSession } from "@/stores/session";
 import { BADGES, computeStats } from "@/lib/learning/gamification";
 import type { Effects } from "@/lib/learning/actions";
@@ -63,15 +64,18 @@ const effectsOf = (res: unknown): Fx | undefined => {
  * Wraps a studentApi function: injects the user id, refreshes cached data after success and shows
  * effect toasts. `silent` skips both (used for the player's frequent progress saves).
  */
-export function useAction<A extends unknown[], R>(fn: (userId: string, ...args: A) => Promise<R>, opts: { silent?: boolean } = {}) {
+export function useAction<A extends unknown[], R>(fn: (userId: string, ...args: A) => Promise<R>, opts: { silent?: boolean; handled?: boolean } = {}) {
   const qc = useQueryClient();
   const user = useSession((s) => s.user);
   const showEffects = useEffectToasts();
+  const e = useTranslations("errors");
   const m = useMutation({
     mutationFn: (args: A) => {
       if (!user) throw new Error("Not signed in");
       return fn(user.id, ...args);
     },
+    // Failures toast unless the caller shows its own message (`handled`) or it is a background save (`silent`).
+    onError: (err) => { if (!opts.silent && !opts.handled) toast.error(e(errorKey(err))); },
     onSuccess: (res) => {
       if (opts.silent) return;
       void qc.invalidateQueries({ queryKey: ["userData"] });

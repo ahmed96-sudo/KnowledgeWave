@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
-import { api } from "@/lib/api";
+import { api, isHttpMode } from "@/lib/api";
 import { errorKey } from "@/lib/api/errors";
 import { LoginSchema, type LoginInput } from "@/lib/schemas";
 import { demoUsers, DEMO_PASSWORD } from "@/lib/mock-data";
@@ -39,6 +39,8 @@ export function LoginForm() {
     }
   };
 
+  // Demo accounts exist only after `npm run seed` (dev) or in mock mode. An explicit NEXT_PUBLIC_DEMO_ACCOUNTS wins; default: mock only.
+  const showDemo = process.env.NEXT_PUBLIC_DEMO_ACCOUNTS ? process.env.NEXT_PUBLIC_DEMO_ACCOUNTS === "true" : !isHttpMode;
   const fill = (email: string) => { setValue("email", email, { shouldValidate: true }); setValue("password", DEMO_PASSWORD, { shouldValidate: true }); };
 
   return (
@@ -58,7 +60,7 @@ export function LoginForm() {
         <Button type="submit" size="lg" className="h-11 w-full rounded-full" disabled={isSubmitting}>{isSubmitting ? t("signingIn") : t("login")}</Button>
       </form>
 
-      <div className="rounded-2xl border border-dashed bg-card p-4">
+      {showDemo && <div className="rounded-2xl border border-dashed bg-card p-4">
         <p className="mb-3 text-sm font-semibold">{t("demoTitle")}</p>
         <div className="flex flex-wrap gap-2">
           {demoUsers.map((u) => (
@@ -66,7 +68,7 @@ export function LoginForm() {
           ))}
         </div>
         <p className="mt-3 text-xs text-muted-foreground">{t("demoHint", { password: DEMO_PASSWORD })}</p>
-      </div>
+      </div>}
 
       <p className="text-center text-sm text-muted-foreground">{t("noAccount")} <Link href="/register" className="font-semibold text-primary hover:underline">{t("register")}</Link></p>
     </div>

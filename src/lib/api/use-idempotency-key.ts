@@ -9,9 +9,16 @@ export const newKey = (): string =>
 /** One key per user intention: stable across calls until `reset()` (after success, or when the inputs change). */
 export function createKeyHolder() {
   let current: string | null = null;
+  let body: string | null = null;
   return {
     key: () => (current ??= newKey()),
-    reset: () => { current = null; },
+    /** Same request body = same key (a retry); a different body is a different request and gets a new key (a reused key would be refused). */
+    keyFor: (requestBody: string) => {
+      if (body !== requestBody) current = null;
+      body = requestBody;
+      return (current ??= newKey());
+    },
+    reset: () => { current = null; body = null; },
   };
 }
 

@@ -1209,7 +1209,9 @@
       "chartAria": "Area chart of daily enrollments across all courses",
       "recent": "Recent admin activity",
       "viewAudit": "Open audit log",
-      "noActivity": "No admin changes yet."
+      "noActivity": "No admin changes yet.",
+      "revenueGross": "Gross sales (30 days)",
+      "revenueGrossNote": "All paid orders, before the instructors’ 85% share"
     },
     "users": {
       "title": "Users",
@@ -1257,7 +1259,8 @@
         "unbanned": "User unbanned",
         "banned": "User banned",
         "restored": "User restored",
-        "deleted": "User deleted"
+        "deleted": "User deleted",
+        "passwordResetEmailed": "A new random password was emailed to the user"
       },
       "learning": {
         "title": "Learning data: {name}",
@@ -1277,7 +1280,8 @@
           "removed": "Enrollment removed",
           "enrolled": "Enrolled",
           "refunded": "Order refunded"
-        }
+        },
+        "unenrollNote": "Removing an enrollment keeps the learner’s progress; enrolling again brings it back."
       }
     },
     "courses": {
@@ -1330,7 +1334,8 @@
       "toast": {
         "restored": "Review restored",
         "hidden": "Review hidden"
-      }
+      },
+      "hideNote": "Hiding a review does not change the course’s rating."
     },
     "categories": {
       "title": "Categories",
@@ -1403,7 +1408,8 @@
       "revertAnyway": "Revert anyway",
       "toast": {
         "reverted": "Change reverted"
-      }
+      },
+      "alreadyReverted": "This change was already reverted. The list has been refreshed."
     }
   }
 }

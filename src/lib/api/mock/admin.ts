@@ -10,6 +10,7 @@ import { dailySeries, sum, type DayPoint } from "@/lib/analytics";
 import { uniqueSlug } from "@/lib/slug";
 import { wait } from "./delay";
 import { ApiError } from "../errors";
+import type { CallOpts } from "../types";
 import { changeContext, currentUsers } from "./context";
 
 function ctx() {
@@ -136,7 +137,8 @@ export const mockAdminApi = {
   },
 
   /** Refund marks the order refunded and removes the access it granted (unless another paid order covers it). */
-  async refundOrder(userId: string, orderId: string) {
+  async refundOrder(userId: string, orderId: string, opts?: CallOpts) {
+    void opts;
     return changeLearner(userId, `Refunded order ${orderId}`, (d) => {
       const order = d.orders.find((o) => o.id === orderId);
       if (!order || order.status === "refunded") throw new ApiError("invalid");

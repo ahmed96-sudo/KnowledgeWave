@@ -6,11 +6,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { adminApi, type UserRow } from "@/lib/api/admin";
-import { useAdminUsers, useUserLearning } from "@/lib/api/admin-hooks";
-import { api } from "@/lib/api";
+import { useAdminCourses, useAdminUsers, useUserLearning } from "@/lib/api/admin-hooks";
+import { api, isHttpMode } from "@/lib/api";
 import { errorKey } from "@/lib/api/errors";
 import { useCatalogAction } from "@/lib/api/instructor-hooks";
-import { allCourses } from "@/lib/data/catalog";
+import { newKey } from "@/lib/api/use-idempotency-key";
+import { useOnceAtATime } from "@/lib/hooks/use-once-at-a-time";
 import { formatCurrency, formatDate, pick } from "@/lib/format";
 import { normalize } from "@/lib/search";
 import { useSession } from "@/stores/session";
@@ -61,8 +62,15 @@ function Learning({ user, onClose }: { user: UserRow; onClose: () => void }) {
   const unenroll = useCatalogAction(adminApi.unenrollUser);
   const reset = useCatalogAction(adminApi.resetProgress);
   const refund = useCatalogAction(adminApi.refundOrder);
+  // One refund at a time: a second click would be a new request (and answer `invalid`, already refunded).
+  const once = useOnceAtATime();
+  const refundOnce = once(async (userId: string, orderId: string) => {
+    await refund.run(userId, orderId, { idempotencyKey: newKey() });
+    toast.success(t("toast.refunded"));
+  });
   const [add, setAdd] = useState("");
-  const options = allCourses().filter((c) => !data?.enrollments.some((e) => e.slug === c.slug));
+  const { data: allCoursesList } = useAdminCourses();
+  const options = (allCoursesList ?? []).filter((c) => !c.deletedAt).filter((c) => !data?.enrollments.some((e) => e.slug === c.slug));
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -81,6 +89,7 @@ function Learning({ user, onClose }: { user: UserRow; onClose: () => void }) {
                   <div className="flex items-center gap-3"><Progress value={e.progress} className="flex-1" aria-label={`${e.progress}%`} /><span className="text-xs tabular-nums text-muted-foreground">{e.progress}%</span></div>
                 </div>
               ))}
+              {isHttpMode && data.enrollments.length > 0 && <p className="text-xs text-muted-foreground">{t("unenrollNote")}</p>}
               <div className="flex gap-2 pt-2">
                 <select value={add} onChange={(e) => setAdd(e.target.value)} aria-label={t("enrollIn")} className={cn(selectClass, "h-10 min-w-0 flex-1 rounded-lg")}><option value="">{t("enrollIn")}</option>{options.map((c) => <option key={c.slug} value={c.slug}>{pick(c.title, locale)}</option>)}</select>
                 <Button className="rounded-full" disabled={!add} onClick={async () => { await enroll.run(user.id, add); setAdd(""); toast.success(t("toast.enrolled")); }}>{t("enroll")}</Button>
@@ -91,7 +100,7 @@ function Learning({ user, onClose }: { user: UserRow; onClose: () => void }) {
               {data.orders.map((o) => (
                 <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-3 text-sm">
                   <div><p className="font-semibold" dir="ltr">{o.id}</p><p className="text-xs text-muted-foreground">{formatDate(o.createdAt, locale)} · {formatCurrency(o.total, locale)}</p></div>
-                  {o.status === "refunded" ? <Badge variant="secondary">{t("refunded")}</Badge> : <Button size="sm" variant="outline" className="rounded-full" onClick={async () => { await refund.run(user.id, o.id); toast.success(t("toast.refunded")); }}>{t("refund")}</Button>}
+                  {o.status === "refunded" ? <Badge variant="secondary">{t("refunded")}</Badge> : <Button size="sm" variant="outline" className="rounded-full" onClick={() => refundOnce(user.id, o.id)}>{t("refund")}</Button>}
                 </div>
               ))}
             </TabsContent>
@@ -156,7 +165,7 @@ export function AdminUsers() {
                         <DropdownMenuItem onClick={() => setEditing(u)}><Pencil /> {t("edit")}</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setLearning(u)}><UserCog /> {t("learningData")}</DropdownMenuItem>
                         {!u.deletedAt && <DropdownMenuItem onClick={() => act(u)} disabled={u.id === me}><Eye /> {t("actAs")}</DropdownMenuItem>}
-                        <DropdownMenuItem onClick={async () => { await reset.run(u.id); toast.success(t("toast.passwordReset")); }}><KeyRound /> {t("resetPassword")}</DropdownMenuItem>
+                        <DropdownMenuItem onClick={async () => { await reset.run(u.id); toast.success(t(isHttpMode ? "toast.passwordResetEmailed" : "toast.passwordReset")); }}><KeyRound /> {t("resetPassword")}</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         {!u.deletedAt && <DropdownMenuItem disabled={u.id === me} onClick={async () => { await ban.run(u.id, !u.bannedAt); toast.success(t(u.bannedAt ? "toast.unbanned" : "toast.banned")); }}><Ban /> {u.bannedAt ? t("unban") : t("ban")}</DropdownMenuItem>}
                         <DropdownMenuItem disabled={u.id === me} className={u.deletedAt ? "" : "text-destructive"} onClick={async () => { await del.run(u.id, !u.deletedAt); toast.success(t(u.deletedAt ? "toast.restored" : "toast.deleted")); }}>{u.deletedAt ? <RotateCcw /> : <Trash2 />} {u.deletedAt ? t("restore") : t("delete")}</DropdownMenuItem>

@@ -3,20 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { FileVideo, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { isHttpMode } from "@/lib/api";
+import { assetStreamUrl } from "@/lib/api/http/upload";
 import { getVideoBlob } from "@/lib/storage/video-store";
 import type { PlayerProps } from "./types";
 import type { VideoSource } from "@/lib/schemas";
 
 type UploadSource = Extract<VideoSource, { type: "upload" }>;
 
-/** Instructor-uploaded MP4, played from the mock IndexedDB store. Same contract as the YouTube player. */
+/** Instructor-uploaded MP4. Mock: from the IndexedDB store. http: streamed from the API (Range requests; the session cookie decides access). */
 export function UploadedVideo({ source, resumeAt, autoplay, controlsRef, onTick, onEnded }: PlayerProps & { source: UploadSource }) {
   const t = useTranslations("player");
   const video = useRef<HTMLVideoElement>(null);
-  const [url, setUrl] = useState<string | null | undefined>(undefined);
+  const [blobUrl, setUrl] = useState<string | null | undefined>(undefined);
+  const [streamFailed, setStreamFailed] = useState(false);
+  const url = isHttpMode ? (streamFailed ? null : assetStreamUrl(source.assetId)) : blobUrl;
   const lastSecond = useRef(-1);
 
   useEffect(() => {
+    if (isHttpMode) return;
     let objectUrl: string | undefined;
     let cancelled = false;
     getVideoBlob(source.assetId).then((blob) => {
@@ -58,6 +63,7 @@ export function UploadedVideo({ source, resumeAt, autoplay, controlsRef, onTick,
         if (s !== lastSecond.current) { lastSecond.current = s; onTick(s); }
       }}
       onEnded={onEnded}
+      onError={() => { if (isHttpMode) setStreamFailed(true); }}
     />
   );
 }

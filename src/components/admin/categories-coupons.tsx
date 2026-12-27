@@ -8,6 +8,7 @@ import { adminApi } from "@/lib/api/admin";
 import { useAdminCategories, useAdminCoupons } from "@/lib/api/admin-hooks";
 import { useCatalogAction } from "@/lib/api/instructor-hooks";
 import { ApiError } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
 import { slugify } from "@/lib/slug";
 import { pick } from "@/lib/format";
 import type { Category, Coupon } from "@/lib/schemas";
@@ -26,7 +27,8 @@ const ICONS = ["code", "palette", "cpu", "database", "briefcase", "megaphone", "
 
 function CategoryDialog({ category, onClose }: { category: Category | null; onClose: () => void }) {
   const t = useTranslations("admin.categories");
-  const save = useCatalogAction(adminApi.saveCategory);
+  const save = useCatalogAction(adminApi.saveCategory, { handled: true });
+  const eT = useTranslations("errors");
   const [name, setName] = useState(category?.name ?? { en: "", ar: "" });
   const [description, setDescription] = useState(category?.description ?? { en: "", ar: "" });
   const [icon, setIcon] = useState(category?.icon ?? "code");
@@ -41,7 +43,7 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
       await save.run({ slug, name: n, description: mirror(description).en ? mirror(description) : n, icon }, !category);
       toast.success(t(category ? "toast.updated" : "toast.created"));
       onClose();
-    } catch (e) { if (e instanceof ApiError) setError(true); else throw e; }
+    } catch (e) { if (e instanceof ApiError && e.code === "invalid") setError(true); else toast.error(eT(errorKey(e))); }
   };
 
   return (
@@ -89,7 +91,8 @@ export function AdminCategories() {
 
 function CouponDialog({ coupon, onClose }: { coupon: Coupon | null; onClose: () => void }) {
   const t = useTranslations("admin.coupons");
-  const save = useCatalogAction(adminApi.saveCoupon);
+  const save = useCatalogAction(adminApi.saveCoupon, { handled: true });
+  const eT = useTranslations("errors");
   const [code, setCode] = useState(coupon?.code ?? "");
   const [percent, setPercent] = useState(coupon?.percent ?? 10);
   const [active, setActive] = useState(coupon?.active ?? true);
@@ -106,7 +109,7 @@ function CouponDialog({ coupon, onClose }: { coupon: Coupon | null; onClose: () 
           {error && <p role="alert" className="text-sm text-destructive">{t("exists")}</p>}
         </div>
         <DialogFooter><Button variant="outline" className="rounded-full" onClick={onClose}>{t("cancel")}</Button>
-          <Button className="rounded-full" disabled={!valid} onClick={async () => { try { await save.run({ code: code.trim().toUpperCase(), percent, active }, !coupon); toast.success(t(coupon ? "toast.updated" : "toast.created")); onClose(); } catch (e) { if (e instanceof ApiError) setError(true); else throw e; } }}>{t("save")}</Button></DialogFooter>
+          <Button className="rounded-full" disabled={!valid} onClick={async () => { try { await save.run({ code: code.trim().toUpperCase(), percent, active }, !coupon); toast.success(t(coupon ? "toast.updated" : "toast.created")); onClose(); } catch (e) { if (e instanceof ApiError && e.code === "invalid") setError(true); else toast.error(eT(errorKey(e))); } }}>{t("save")}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

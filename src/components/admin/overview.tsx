@@ -5,6 +5,7 @@ import { BookOpen, DollarSign, GraduationCap, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAdminOverview } from "@/lib/api/admin-hooks";
+import { isHttpMode } from "@/lib/api";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/student/stat-card";
@@ -24,7 +25,7 @@ export function AdminOverview() {
         <StatCard icon={<Users className="size-5" />} label={t("users")} value={formatNumber(data.users, locale)} sub={t("userSplit", { students: data.students, instructors: data.instructors })} />
         <StatCard icon={<BookOpen className="size-5" />} label={t("courses")} value={formatNumber(data.courses, locale)} sub={t("courseSplit", { published: data.published, drafts: data.drafts })} />
         <StatCard icon={<GraduationCap className="size-5" />} label={t("enrollments")} value={formatNumber(data.enrollments, locale)} sub={t("orders", { count: data.orders })} />
-        <StatCard icon={<DollarSign className="size-5" />} label={t("revenue")} value={formatCurrency(data.revenue30, locale)} sub={t("revenueNote")} />
+        <StatCard icon={<DollarSign className="size-5" />} label={t(isHttpMode ? "revenueGross" : "revenue")} value={formatCurrency(data.revenue30, locale)} sub={t(isHttpMode ? "revenueGrossNote" : "revenueNote")} />
       </div>
       <section className="rounded-3xl border bg-card p-5 shadow-card" aria-labelledby="enr">
         <h2 id="enr" className="mb-4 font-bold">{t("enrollmentsChart")}</h2>

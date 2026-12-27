@@ -5,9 +5,11 @@ import { Eye, EyeOff, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { adminApi } from "@/lib/api/admin";
-import { useAdminOrders, useAdminReviews } from "@/lib/api/admin-hooks";
+import { useAdminCourses, useAdminOrders, useAdminReviews } from "@/lib/api/admin-hooks";
 import { useCatalogAction } from "@/lib/api/instructor-hooks";
-import { allCourses } from "@/lib/data/catalog";
+import { newKey } from "@/lib/api/use-idempotency-key";
+import { useOnceAtATime } from "@/lib/hooks/use-once-at-a-time";
+import { isHttpMode } from "@/lib/api";
 import { formatCurrency, formatDate, pick } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,12 @@ export function AdminOrders() {
   const locale = useLocale();
   const { data } = useAdminOrders();
   const refund = useCatalogAction(adminApi.refundOrder);
+  // One refund at a time (a second click would answer `invalid`, already refunded).
+  const once = useOnceAtATime();
+  const refundOnce = once(async (userId: string, orderId: string) => {
+    await refund.run(userId, orderId, { idempotencyKey: newKey() });
+    toast.success(t("toast.refunded"));
+  });
   return (
     <div className="space-y-6">
       <header><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p></header>
@@ -39,7 +47,7 @@ export function AdminOrders() {
                   <td className="max-w-56 truncate px-5 py-3">{o.items.map((i) => pick(i.title, locale)).join(", ")}</td>
                   <td className="px-5 py-3 font-semibold">{formatCurrency(o.total, locale)}</td>
                   <td className="px-5 py-3"><Badge className={cn("rounded-md", o.status === "paid" ? "bg-success/15 text-success-ink" : "bg-muted text-muted-foreground")}>{t(`status.${o.status}`)}</Badge></td>
-                  <td className="px-5 py-3 text-end">{o.status === "paid" && <Button size="sm" variant="outline" className="rounded-full" onClick={async () => { await refund.run(o.userId, o.id); toast.success(t("toast.refunded")); }}><Undo2 /> {t("refund")}</Button>}</td>
+                  <td className="px-5 py-3 text-end">{o.status === "paid" && <Button size="sm" variant="outline" className="rounded-full" onClick={() => refundOnce(o.userId, o.id)}><Undo2 /> {t("refund")}</Button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -56,11 +64,11 @@ export function AdminReviews() {
   const { data } = useAdminReviews();
   const hide = useCatalogAction(adminApi.setReviewHidden);
   const [tab, setTab] = useState<"all" | "hidden">("all");
-  const courses = allCourses();
+  const courses = useAdminCourses().data ?? [];
   const shown = (data ?? []).filter((r) => (tab === "hidden" ? r.hidden : true)).sort((a, b) => b.date.localeCompare(a.date));
   return (
     <div className="space-y-6">
-      <header><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p></header>
+      <header><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p>{isHttpMode && <p className="mt-1 text-xs text-muted-foreground">{t("hideNote")}</p>}</header>
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}><TabsList className="h-10 rounded-full p-1">{(["all", "hidden"] as const).map((k) => <TabsTrigger key={k} value={k} className="rounded-full px-4">{t(`tabs.${k}`)}</TabsTrigger>)}</TabsList></Tabs>
       {!data && <Skeleton className="h-48 rounded-3xl" />}
       {data && shown.length === 0 && <EmptyState title={t("emptyTitle")} />}

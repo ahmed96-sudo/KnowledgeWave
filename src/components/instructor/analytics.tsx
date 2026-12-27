@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useLocale, useTranslations } from "next-intl";
 import { useCourseAnalytics, useMyCourses } from "@/lib/api/instructor-hooks";
+import { isHttpMode } from "@/lib/api";
 import { formatCurrency, formatNumber, pick } from "@/lib/format";
 import { sum } from "@/lib/analytics";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -72,7 +73,7 @@ export function CourseAnalytics({ courses: given }: { courses?: { slug: string; 
               </BarChart></ResponsiveContainer>
             </Card>
           </div>
-          <p className="text-xs text-muted-foreground">{t("demoNote")}</p>
+          {!isHttpMode && <p className="text-xs text-muted-foreground">{t("demoNote")}</p>}
         </>
       )}
     </div>

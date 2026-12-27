@@ -42,13 +42,13 @@ function CheckoutForm() {
   const couponCode = coupon?.code;
   const { data: courses } = useCoursesBySlugs(slugs);
   const pricing = useCartPricing((courses ?? []).map((c) => c.price));
-  const pay = useAction(studentApi.checkout);
+  const pay = useAction(studentApi.checkout, { handled: true });
   // One key per checkout intention: stable across retries and double clicks, new when the cart or coupon changes.
   const idem = useIdempotencyKey();
   const once = useOnceAtATime();
   const intent = `${slugs.join(",")}|${couponCode ?? ""}`;
   useEffect(() => { idem.reset(); }, [intent, idem]);
-  const enrollFree = useAction(studentApi.enroll);
+  const enrollFree = useAction(studentApi.enroll, { handled: true });
 
   const { register, control, handleSubmit, getValues, setValue, setError, formState: { errors, isSubmitting } } = useForm<CheckoutInput>({
     resolver: zodResolver(CheckoutSchema),

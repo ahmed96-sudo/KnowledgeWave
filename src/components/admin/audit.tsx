@@ -5,7 +5,9 @@ import { History, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { adminApi } from "@/lib/api/admin";
-import { ApiError } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { ApiError, isHttpMode } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
 import { useAdminAudit } from "@/lib/api/admin-hooks";
 import { useCatalogAction } from "@/lib/api/instructor-hooks";
 import type { AuditEntry } from "@/lib/schemas";
@@ -25,19 +27,25 @@ const pretty = (v: unknown) => (v === null || v === undefined ? "—" : JSON.str
 
 export function AdminAudit() {
   const t = useTranslations("admin.audit");
+  const te = useTranslations("errors");
   const locale = useLocale();
   const { data } = useAdminAudit();
-  const revert = useCatalogAction(adminApi.revert);
+  const revert = useCatalogAction(adminApi.revert, { handled: true });
   const [entity, setEntity] = useState("");
   const [details, setDetails] = useState<AuditEntry | null>(null);
-  const [conflict, setConflict] = useState<AuditEntry | null>(null);
+  const [conflict, setConflict] = useState<{ entry: AuditEntry; message?: string } | null>(null);
+  const qc = useQueryClient();
   const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "medium", timeStyle: "short" });
   const entities = useMemo(() => [...new Set((data ?? []).map((e) => e.entity))], [data]);
   const shown = (data ?? []).filter((e) => !entity || e.entity === entity);
 
   const doRevert = async (e: AuditEntry, force = false) => {
     try { await revert.run(e.id, force); toast.success(t("toast.reverted")); setConflict(null); }
-    catch (err) { if (err instanceof ApiError && err.code === "conflict") setConflict(e); else throw err; }
+    catch (err) {
+      if (err instanceof ApiError && err.code === "conflict") setConflict({ entry: e, message: err.info.message }); // the server says WHY (changed since, or something still depends on it)
+      else if (err instanceof ApiError && err.code === "invalid") { toast.error(t("alreadyReverted")); void qc.invalidateQueries(); }
+      else toast.error(te(errorKey(err)));
+    }
   };
 
   return (
@@ -72,8 +80,8 @@ export function AdminAudit() {
 
       <Dialog open={!!conflict} onOpenChange={(o) => !o && setConflict(null)}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>{t("conflictTitle")}</DialogTitle><DialogDescription>{t("conflictBody")}</DialogDescription></DialogHeader>
-          <DialogFooter><Button variant="outline" className="rounded-full" onClick={() => setConflict(null)}>{t("cancel")}</Button><Button variant="destructive" className="rounded-full" onClick={() => conflict && doRevert(conflict, true)}>{t("revertAnyway")}</Button></DialogFooter>
+          <DialogHeader><DialogTitle>{t("conflictTitle")}</DialogTitle><DialogDescription>{t("conflictBody")}{isHttpMode && conflict?.message ? ` ${conflict.message}` : ""}</DialogDescription></DialogHeader>
+          <DialogFooter><Button variant="outline" className="rounded-full" onClick={() => setConflict(null)}>{t("cancel")}</Button><Button variant="destructive" className="rounded-full" onClick={() => conflict && doRevert(conflict.entry, true)}>{t("revertAnyway")}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
