@@ -47,3 +47,19 @@ describe("session", () => {
     expect(useSession.getState().user).toBeNull();
   });
 });
+
+describe("cart coupon", () => {
+  it("holds the validated code and percent, and clear() drops it", () => {
+    useCart.getState().setCoupon({ code: "WAVE10", percent: 10 });
+    expect(useCart.getState().coupon).toEqual({ code: "WAVE10", percent: 10 });
+    useCart.getState().clear();
+    expect(useCart.getState().coupon).toBeNull();
+  });
+  it("migrates a v0 cart (coupon was a bare string) by dropping the coupon", async () => {
+    localStorage.setItem("kw-cart", JSON.stringify({ state: { slugs: ["a"], coupon: "WAVE10" }, version: 0 }));
+    await useCart.persist.rehydrate();
+    expect(useCart.getState().slugs).toEqual(["a"]);
+    expect(useCart.getState().coupon).toBeNull();
+    localStorage.removeItem("kw-cart");
+  });
+});

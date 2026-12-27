@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useCourse } from "@/lib/api/hooks";
 import { studentApi } from "@/lib/api/student";
-import { useAction, useUserData } from "@/lib/api/student-hooks";
+import { useAction, useQuiz, useUserData } from "@/lib/api/student-hooks";
+import { newKey } from "@/lib/api/use-idempotency-key";
 import { adjacentLessons, courseProgress, isEnrolled, lessonsOf } from "@/lib/learning/progress";
 import { formatPrice, pick } from "@/lib/format";
 import type { Course, Lesson, UserData } from "@/lib/schemas";
@@ -82,6 +83,8 @@ function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: 
 
 function CompletionDialog({ open, onOpenChange, course, certId, onReview }: { open: boolean; onOpenChange: (o: boolean) => void; course: Course; certId?: string; onReview: () => void }) {
   const t = useTranslations("player.complete");
+  const quiz = useQuiz(course.slug, open);
+  const hasQuiz = (quiz.data?.questions.length ?? 0) > 0;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="text-center sm:max-w-md">
@@ -91,7 +94,7 @@ function CompletionDialog({ open, onOpenChange, course, certId, onReview }: { op
           <DialogDescription>{t("body")}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="sm:flex-col sm:space-x-0">
-          <Link href={`/learn/${course.slug}/quiz`} className={buttonVariants({ className: "h-11 rounded-full" })}><ClipboardCheck /> {t("quiz")}</Link>
+          {hasQuiz && <Link href={`/learn/${course.slug}/quiz`} className={buttonVariants({ className: "h-11 rounded-full" })}><ClipboardCheck /> {t("quiz")}</Link>}
           {certId && <Link href={`/certificates/${certId}`} className={buttonVariants({ variant: "outline", className: "h-11 rounded-full" })}><Award /> {t("certificate")}</Link>}
           <Button variant="ghost" className="rounded-full" onClick={() => { onOpenChange(false); onReview(); }}><Star /> {t("review")}</Button>
         </DialogFooter>
@@ -134,7 +137,8 @@ function LessonView({ course, lesson, data }: { course: Course; lesson: Lesson; 
     if (watched.current === 0) return;
     const w = watched.current;
     watched.current = 0;
-    void save.run(course.slug, lesson.id, lastPos.current, w);
+    // Each flush is its own intention, so it gets its own key; a network retry re-sends that key (watch time is additive).
+    void save.run(course.slug, lesson.id, lastPos.current, w, { idempotencyKey: newKey() });
   }, [save, course.slug, lesson.id]);
   const flushRef = useRef(flush);
   useEffect(() => { flushRef.current = flush; });
@@ -152,11 +156,19 @@ function LessonView({ course, lesson, data }: { course: Course; lesson: Lesson; 
     return () => { document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", onHide as EventListener); flushRef.current(); };
   }, []);
 
+  // The `M` key, the button and the end-of-video auto-complete can all fire together: only one request may run.
+  const completing = useRef(false);
   const markComplete = useCallback(async (auto = false) => {
-    flushRef.current();
-    const res = await complete.run(course.slug, lesson.id);
-    if (res.courseCompleted) { setCompletion({ certId: res.certificateId }); return; }
-    if (auto && next && data.settings.autoplayNext) router.push(`/learn/${course.slug}/${next.id}?play=1`);
+    if (completing.current) return;
+    completing.current = true;
+    try {
+      flushRef.current();
+      const res = await complete.run(course.slug, lesson.id);
+      if (res.courseCompleted) { setCompletion({ certId: res.certificateId }); return; }
+      if (auto && next && data.settings.autoplayNext) router.push(`/learn/${course.slug}/${next.id}?play=1`);
+    } finally {
+      completing.current = false;
+    }
   }, [complete, course.slug, lesson.id, next, data.settings.autoplayNext, router]);
 
   const go = useCallback((l: Lesson | null) => { if (l) router.push(`/learn/${course.slug}/${l.id}`); }, [router, course.slug]);

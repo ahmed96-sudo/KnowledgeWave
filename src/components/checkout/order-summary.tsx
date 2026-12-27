@@ -4,7 +4,7 @@ import { Tag, X } from "lucide-react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { priceCart } from "@/lib/learning/coupons";
-import { findActiveCoupon } from "@/lib/data/catalog";
+import { api, ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { useCart } from "@/stores/cart";
 import { Button } from "@/components/ui/button";
@@ -12,16 +12,30 @@ import { Input } from "@/components/ui/input";
 
 /** Coupon box + totals, shared by the cart and checkout pages. */
 export function useCartPricing(prices: number[]) {
-  const coupon = useCart((s) => s.coupon);
-  return { coupon: coupon ? findActiveCoupon(coupon) : undefined, ...priceCart(prices, coupon ? findActiveCoupon(coupon) : undefined) };
+  const coupon = useCart((s) => s.coupon) ?? undefined;
+  return { coupon, ...priceCart(prices, coupon) };
 }
 
 export function CouponBox() {
   const t = useTranslations("checkout.coupon");
   const { coupon, setCoupon } = useCart();
   const [code, setCode] = useState("");
-  const [error, setError] = useState(false);
-  const applied = coupon ? findActiveCoupon(coupon) : undefined;
+  const [error, setError] = useState<"invalid" | "failed" | false>(false);
+  const [checking, setChecking] = useState(false);
+  const applied = coupon ?? undefined;
+
+  const apply = async () => {
+    setChecking(true);
+    try {
+      setCoupon(await api.validateCoupon(code));
+      setError(false);
+      setCode("");
+    } catch (err) {
+      setError(err instanceof ApiError && err.code === "notFound" ? "invalid" : "failed"); // anything else (rate limit, network) is not "wrong code"
+    } finally {
+      setChecking(false);
+    }
+  };
 
   if (applied) {
     return (
@@ -32,12 +46,12 @@ export function CouponBox() {
     );
   }
   return (
-    <form onSubmit={(e) => { e.preventDefault(); const c = findActiveCoupon(code); if (c) { setCoupon(c.code); setError(false); setCode(""); } else setError(true); }} className="space-y-1.5">
+    <form onSubmit={(e) => { e.preventDefault(); if (code.trim() && !checking) void apply(); }} className="space-y-1.5">
       <div className="flex gap-2">
-        <Input value={code} onChange={(e) => { setCode(e.target.value); setError(false); }} placeholder={t("placeholder")} aria-label={t("label")} aria-invalid={error} className="h-10 uppercase" />
-        <Button type="submit" variant="outline" className="h-10 rounded-full px-5" disabled={!code.trim()}>{t("apply")}</Button>
+        <Input value={code} onChange={(e) => { setCode(e.target.value); setError(false); }} placeholder={t("placeholder")} aria-label={t("label")} aria-invalid={!!error} className="h-10 uppercase" />
+        <Button type="submit" variant="outline" className="h-10 rounded-full px-5" disabled={!code.trim() || checking}>{t("apply")}</Button>
       </div>
-      {error ? <p role="alert" className="text-xs text-destructive">{t("invalid")}</p> : <p className="text-xs text-muted-foreground">{t("hint")}</p>}
+      {error ? <p role="alert" className="text-xs text-destructive">{t(error)}</p> : <p className="text-xs text-muted-foreground">{t("hint")}</p>}
     </form>
   );
 }

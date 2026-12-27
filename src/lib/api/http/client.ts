@@ -12,11 +12,28 @@ type AuthLost = (code: "banned" | "gone" | "unauthenticated") => void;
 let authLost: AuthLost | null = null;
 export const onAuthLost = (fn: AuthLost | null) => { authLost = fn; };
 
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 /**
  * The only place that talks to the backend. Base path is `/api` (Next rewrites it to the API origin, so cookies stay first-party).
  * Errors become `ApiError` with the server's `code`, `details` and the `X-Request-Id`.
+ * With an `idempotencyKey` a failed call is retried with the SAME key (network error / 5xx up to 2 times; `requestInProgress`
+ * every second up to 10 times), so a retry can never run the action twice. Without a key nothing is retried.
  */
 export async function http<T = void>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, opts: HttpOptions = {}): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await send<T>(method, path, body, opts);
+    } catch (err) {
+      if (!opts.idempotencyKey || !(err instanceof ApiError)) throw err;
+      const inProgress = err.code === "requestInProgress";
+      if (!(inProgress ? attempt < 10 : err.code === "internal" && attempt < 2)) throw err;
+      await sleep(inProgress ? 1000 : 500 * 2 ** attempt);
+    }
+  }
+}
+
+async function send<T>(method: string, path: string, body: unknown, opts: HttpOptions): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["X-Requested-With"] = "fetch"; // CSRF defence: the API answers 403 without it
@@ -36,6 +53,7 @@ export async function http<T = void>(method: "GET" | "POST" | "PUT" | "PATCH" | 
     const raw = json?.error?.code as ApiErrorCode | undefined;
     const code: ApiErrorCode = raw && CODES.includes(raw) ? raw : res.status >= 500 ? "internal" : "invalid";
     const err = new ApiError(code, { message: json?.error?.message, details: json?.error?.details, status: res.status, requestId });
+    if (code === "idempotencyKeyReuse") console.error("[api] idempotency key reused for a different request: a key must be reset when the inputs change", path);
     if ((code === "banned" || code === "gone" || code === "unauthenticated") && !path.startsWith("/auth/")) authLost?.(code);
     throw err;
   }

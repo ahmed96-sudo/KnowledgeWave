@@ -23,6 +23,15 @@ export function useUserData() {
   return { ...query, stats, user };
 }
 
+/**
+ * The quiz questions (no answers). The server only serves them once every lesson is done, so pass `enabled` = "course complete".
+ * `questions` is empty when the course has no quiz.
+ */
+export function useQuiz(slug: string, enabled = true) {
+  const user = useSession((s) => s.user);
+  return useQuery({ queryKey: ["quiz", user?.id, slug], queryFn: () => studentApi.getQuiz(slug), enabled: enabled && !!user });
+}
+
 /** Toasts for XP, level-ups, badges and certificates returned by the API. */
 export function useEffectToasts() {
   const t = useTranslations("gamification");

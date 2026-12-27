@@ -9,6 +9,7 @@ export const httpApi = {
   login: (input: LoginInput) => http<User>("POST", "/auth/login", input),
   register: (input: RegisterInput) => http<User>("POST", "/auth/register", input),
   logout: () => http("POST", "/auth/logout"),
+  validateCoupon: (code: string) => http<{ code: string; percent: number }>("POST", "/coupons/validate", { code }),
   forgotPassword: (email: string) => http("POST", "/auth/forgot-password", { email }),
   resetPassword: (token: string, next: string) => http("POST", "/auth/reset-password", { token, next }),
   /** The first argument (a user id) is ignored: the session cookie says who is calling. */

@@ -11,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
   const course = await metaCourse(slug);
-  if (!course) return {};
+  if (!course) return { robots: { index: false } }; // unknown, draft or API down: never index this URL
   const lang = locale === "ar" ? "ar" : "en";
   return { title: course.title[lang], description: course.subtitle[lang], openGraph: { images: [course.thumbnail] } };
 }

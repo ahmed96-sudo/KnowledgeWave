@@ -49,6 +49,8 @@ export const QuizQuestionSchema = z.object({
   options: z.array(LocalizedSchema).length(4),
   answer: z.number().int().min(0).max(3),
 });
+/** What the API sends to a learner: the question without its answer (the answer comes back only after grading). */
+export type PublicQuizQuestion = Omit<QuizQuestion, "answer">;
 export type QuizQuestion = z.infer<typeof QuizQuestionSchema>;
 
 export const CourseStatusSchema = z.enum(["draft", "published", "archived"]);

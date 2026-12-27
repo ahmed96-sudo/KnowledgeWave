@@ -12,7 +12,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
   const r = await metaRoadmap(slug);
-  return r ? { title: r.title[locale === "ar" ? "ar" : "en"], description: r.description[locale === "ar" ? "ar" : "en"] } : {};
+  return r ? { title: r.title[locale === "ar" ? "ar" : "en"], description: r.description[locale === "ar" ? "ar" : "en"] } : { robots: { index: false } };
 }
 
 export default async function RoadmapPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

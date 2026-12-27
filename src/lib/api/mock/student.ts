@@ -8,7 +8,8 @@ import { buildLeaderboard } from "@/lib/learning/leaderboard";
 import { computeStats, totalXp } from "@/lib/learning/gamification";
 import { getQa, getUserData, resetDb, saveQa, saveUserData, updateDb } from "@/lib/db";
 import { changeContext } from "./context";
-import type { QaThread, ProfileInput, ReviewInput, UserData } from "@/lib/schemas";
+import type { PublicQuizQuestion, QaThread, ProfileInput, ReviewInput, UserData } from "@/lib/schemas";
+import type { CallOpts } from "../types";
 import { wait } from "./delay";
 import { ApiError } from "../errors";
 
@@ -60,11 +61,12 @@ export const mockStudentApi = {
   },
 
   /** Called every few seconds by the player; no latency, no toasts. */
-  async savePosition(userId: string, slug: string, lessonId: string, positionSec: number, watchedSec: number) {
+  async savePosition(userId: string, slug: string, lessonId: string, positionSec: number, watchedSec: number, opts?: CallOpts) {
+    void opts;
     return commit(userId, (d, now) => A.savePosition(d, course(slug), lessonId, positionSec, watchedSec, now));
   },
 
-  addNote: (userId: string, n: { courseSlug: string; lessonId: string; atSec: number; text: string }) => commit(userId, (d, now) => A.addNote(d, n, now), { audit: "Added a note" }),
+  addNote: (userId: string, n: { courseSlug: string; lessonId: string; atSec: number; text: string }, opts?: CallOpts) => { void opts; return commit(userId, (d, now) => A.addNote(d, n, now), { audit: "Added a note" }); },
   deleteNote: (userId: string, id: string) => commit(userId, (d) => A.deleteNote(d, id)),
   /** `saved` (is it in the wishlist now?) is only needed by the http version to pick PUT or DELETE; the mock just flips it. */
   toggleWishlist: (userId: string, slug: string, saved?: boolean) => { void saved; return commit(userId, (d) => A.toggleWishlist(d, slug), { audit: "Changed wishlist" }); },
@@ -77,16 +79,25 @@ export const mockStudentApi = {
   },
   updateSettings: (userId: string, s: Partial<UserData["settings"]>) => commit(userId, (d) => ({ ...d, settings: { ...d.settings, ...s } })),
 
-  async submitQuiz(userId: string, slug: string, answers: number[], durationSec: number) {
+  /** Questions WITHOUT answers, like the real API. Empty when the course has no quiz. */
+  async getQuiz(slug: string): Promise<{ questions: PublicQuizQuestion[] }> {
+    await wait(100);
+    return { questions: quizForCourse(course(slug)).map(({ id, q, options }) => ({ id, q, options })) };
+  },
+
+  async submitQuiz(userId: string, slug: string, answers: number[], durationSec: number, opts?: CallOpts) {
+    void opts;
     const c = course(slug);
     const questions = quizForCourse(c);
+    if (questions.length === 0) throw new ApiError("invalid");
     let out: ReturnType<typeof A.submitQuiz> | undefined;
     const effects = await commit(userId, (d, now) => { out = A.submitQuiz(d, c, questions, answers, durationSec, now); return out.data; }, { delay: 300, audit: "Took a quiz" });
-    return { effects, attempt: out!.attempt, result: out!.result };
+    return { effects, attempt: out!.attempt, result: { ...out!.result, correct: questions.map((q) => q.answer) } };
   },
 
   /** Mock payment: validates the card, simulates processing, creates the order and enrolls. */
-  async checkout(userId: string, slugs: string[], card: CheckoutInput, couponCode?: string) {
+  async checkout(userId: string, slugs: string[], card: CheckoutInput, couponCode?: string, opts?: CallOpts) {
+    void opts;
     await wait(1400);
     const parsed = CheckoutSchema.safeParse(card);
     if (!parsed.success) throw new ApiError("cardInvalid");
@@ -118,11 +129,13 @@ export const mockStudentApi = {
     await wait(100);
     return getQa(slug, lessonId);
   },
-  async askQuestion(slug: string, lessonId: string, author: string, text: string) {
+  async askQuestion(slug: string, lessonId: string, author: string, text: string, opts?: CallOpts) {
+    void opts;
     const t: QaThread = { id: A.newId("qa"), courseSlug: slug, lessonId, author, text, at: new Date().toISOString(), replies: [] };
     saveQa((all) => [t, ...all]);
   },
-  async replyToQuestion(threadId: string, author: string, role: "student" | "instructor" | "admin", text: string) {
+  async replyToQuestion(threadId: string, author: string, role: "student" | "instructor" | "admin", text: string, opts?: CallOpts) {
+    void opts;
     saveQa((all) => all.map((t) => (t.id === threadId ? { ...t, replies: [...t.replies, { id: A.newId("qar"), author, role, text, at: new Date().toISOString() }] } : t)));
   },
 

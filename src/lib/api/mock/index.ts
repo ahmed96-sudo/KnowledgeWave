@@ -2,7 +2,7 @@ import { roadmaps, testimonials } from "@/lib/mock-data";
 import { queryCourses, recommendCourses, type CourseQuery, type RecommendInput } from "@/lib/catalog";
 import { searchCorpus } from "@/lib/search";
 import type { Account, Course, LoginInput, RegisterInput, User } from "@/lib/schemas";
-import { allCategories, allCourses, allCoursesWithDeleted, allInstructors, findCourse, isPublic, publicCourses, reviewsFor } from "@/lib/data/catalog";
+import { allCategories, allCourses, allCoursesWithDeleted, allInstructors, findActiveCoupon, findCourse, isPublic, publicCourses, reviewsFor } from "@/lib/data/catalog";
 import { findAccountByEmail, getAccount, getUserData, listAccounts, readDb, timestamp, updateDb } from "@/lib/db";
 import { uniqueSlug } from "@/lib/slug";
 import { wait } from "./delay";
@@ -136,6 +136,13 @@ export const mockApi = {
     throw new ApiError("invalid");
   },
   async logout() {},
+  /** Cart coupon check. Unknown, inactive or deleted codes are `notFound`. Display only: checkout recomputes the price. */
+  async validateCoupon(code: string): Promise<{ code: string; percent: number }> {
+    await wait(200);
+    const c = findActiveCoupon(code);
+    if (!c) throw new ApiError("notFound");
+    return { code: c.code, percent: c.percent };
+  },
   /** Admin "acting as". The mock keeps this in the client store only; this just resolves the target. */
   async actAs(userId: string): Promise<User> {
     await wait(150);

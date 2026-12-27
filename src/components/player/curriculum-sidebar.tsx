@@ -3,6 +3,7 @@
 import { Award, CheckCircle2, ClipboardCheck, Lock, PlayCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useQuiz } from "@/lib/api/student-hooks";
 import { courseProgress } from "@/lib/learning/progress";
 import { clock } from "@/lib/learning/resources";
 import { pick } from "@/lib/format";
@@ -15,6 +16,9 @@ export function CurriculumSidebar({ course, data, currentId }: { course: Course;
   const locale = useLocale();
   const p = courseProgress(course, data);
   const cert = data.certificates.find((c) => c.courseSlug === course.slug);
+  // The server only reveals whether a quiz exists once every lesson is done, so the link appears (or not) after that.
+  const quiz = useQuiz(course.slug, p.complete);
+  const hasQuiz = (quiz.data?.questions.length ?? 0) > 0;
   const passed = data.quizAttempts.some((q) => q.courseSlug === course.slug && q.passed);
 
   return (
@@ -47,11 +51,11 @@ export function CurriculumSidebar({ course, data, currentId }: { course: Course;
           </li>
         ))}
         <li className="space-y-1 p-3">
-          {p.complete ? (
+          {p.complete ? (!hasQuiz ? null : (
             <Link href={`/learn/${course.slug}/quiz`} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold hover:bg-muted">
               <ClipboardCheck className="size-4 text-primary" /> <span className="flex-1">{t("quiz")}</span>{passed && <CheckCircle2 className="size-4 text-success-ink" />}
             </Link>
-          ) : (
+          )) : (
             <p className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-muted-foreground"><Lock className="size-4" /> <span>{t("quizLocked")}</span></p>
           )}
           {cert && <Link href={`/certificates/${cert.id}`} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold hover:bg-muted"><Award className="size-4 text-warning" /> {t("certificate")}</Link>}

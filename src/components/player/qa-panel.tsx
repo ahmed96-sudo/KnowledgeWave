@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { studentApi } from "@/lib/api/student";
+import { useIdempotencyKey } from "@/lib/api/use-idempotency-key";
 import { useSession } from "@/stores/session";
 import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -26,25 +27,40 @@ export function QaPanel({ slug, lessonId }: { slug: string; lessonId: string }) 
   const [reply, setReply] = useState("");
   const refresh = () => qc.invalidateQueries({ queryKey: key });
   const name = user?.name.split(" ")[0] ?? "";
+  const askKey = useIdempotencyKey();
+  const replyKey = useIdempotencyKey();
+  const posting = useRef(false); // one post at a time: a double click must not create two threads
 
   const ask = async () => {
-    if (!question.trim()) return;
-    await studentApi.askQuestion(slug, lessonId, name, question.trim());
-    setQuestion("");
-    toast.success(t("posted"));
-    void refresh();
+    if (!question.trim() || posting.current) return;
+    posting.current = true;
+    try {
+      await studentApi.askQuestion(slug, lessonId, name, question.trim(), { idempotencyKey: askKey.key() });
+      setQuestion("");
+      toast.success(t("posted"));
+      void refresh();
+    } finally {
+      askKey.reset();
+      posting.current = false;
+    }
   };
   const send = async (id: string) => {
-    if (!reply.trim() || !user) return;
-    await studentApi.replyToQuestion(id, name, user.role, reply.trim());
-    setReply(""); setReplyTo(null);
-    void refresh();
+    if (!reply.trim() || !user || posting.current) return;
+    posting.current = true;
+    try {
+      await studentApi.replyToQuestion(id, name, user.role, reply.trim(), { idempotencyKey: replyKey.key() });
+      setReply(""); setReplyTo(null);
+      void refresh();
+    } finally {
+      replyKey.reset();
+      posting.current = false;
+    }
   };
 
   return (
     <div className="space-y-5">
       <div className="space-y-3">
-        <Textarea value={question} onChange={(e) => setQuestion(e.target.value)} rows={3} placeholder={t("placeholder")} aria-label={t("label")} />
+        <Textarea value={question} onChange={(e) => { setQuestion(e.target.value); askKey.reset(); }} rows={3} placeholder={t("placeholder")} aria-label={t("label")} />
         <Button className="rounded-full" onClick={ask} disabled={!question.trim()}><Send /> {t("ask")}</Button>
       </div>
       {!data && <Skeleton className="h-24 rounded-2xl" />}

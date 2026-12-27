@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { CreditCard, Lock, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -7,6 +8,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
+import { useIdempotencyKey } from "@/lib/api/use-idempotency-key";
+import { useOnceAtATime } from "@/lib/hooks/use-once-at-a-time";
 import { studentApi } from "@/lib/api/student";
 import { useCoursesBySlugs } from "@/lib/api/hooks";
 import { useAction } from "@/lib/api/student-hooks";
@@ -34,10 +38,16 @@ function CheckoutForm() {
   const locale = useLocale();
   const router = useRouter();
   const user = useSession((s) => s.user);
-  const { slugs, coupon: couponCode, clear } = useCart();
+  const { slugs, coupon, clear } = useCart();
+  const couponCode = coupon?.code;
   const { data: courses } = useCoursesBySlugs(slugs);
   const pricing = useCartPricing((courses ?? []).map((c) => c.price));
   const pay = useAction(studentApi.checkout);
+  // One key per checkout intention: stable across retries and double clicks, new when the cart or coupon changes.
+  const idem = useIdempotencyKey();
+  const once = useOnceAtATime();
+  const intent = `${slugs.join(",")}|${couponCode ?? ""}`;
+  useEffect(() => { idem.reset(); }, [intent, idem]);
   const enrollFree = useAction(studentApi.enroll);
 
   const { register, control, handleSubmit, getValues, setValue, setError, formState: { errors, isSubmitting } } = useForm<CheckoutInput>({
@@ -51,7 +61,8 @@ function CheckoutForm() {
     return <EmptyState title={t("emptyTitle")} description={t("emptyBody")} action={<Link href="/courses" className={buttonVariants({ className: "rounded-full" })}>{t("browse")}</Link>} />;
   }
 
-  const onSubmit = async (v: CheckoutInput) => {
+  // A second click while the first is running must not start another order (the key is the second line of defence).
+  const onSubmit = once(async (v: CheckoutInput) => {
     try {
       if (free) {
         await enrollFree.run(slugs);
@@ -60,13 +71,17 @@ function CheckoutForm() {
         router.push("/my-courses");
         return;
       }
-      const { order } = await pay.run(slugs, v, couponCode ?? undefined);
+      const { order } = await pay.run(slugs, v, couponCode, { idempotencyKey: idem.key() });
+      idem.reset();
       clear();
       router.push(`/orders/${order.id}?new=1`);
     } catch (err) {
-      setError("root", { message: err instanceof ApiError ? err.code : "generic" });
+      // A definite answer (declined, invalid, ...) is stored for that key by the server, so the next attempt needs a new one.
+      // Keep the key only when the outcome is unknown (network/5xx, still processing): re-sending it replays the stored result.
+      if (!(err instanceof ApiError) || (err.code !== "internal" && err.code !== "requestInProgress")) idem.reset();
+      setError("root", { message: errorKey(err) });
     }
-  };
+  });
 
   const fillTest = (n: string) => { setValue("number", formatCardNumber(n), { shouldValidate: true }); setValue("expiry", "12/40", { shouldValidate: true }); setValue("cvc", "123", { shouldValidate: true }); };
 

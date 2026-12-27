@@ -6,10 +6,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCourse } from "@/lib/api/hooks";
 import { studentApi } from "@/lib/api/student";
-import { useAction, useUserData } from "@/lib/api/student-hooks";
+import { useAction, useQuiz, useUserData } from "@/lib/api/student-hooks";
+import { useIdempotencyKey } from "@/lib/api/use-idempotency-key";
 import { PASS_MARK } from "@/lib/learning/gamification";
 import { courseProgress, isEnrolled } from "@/lib/learning/progress";
-import { quizForCourse } from "@/lib/mock-data/quizzes";
 import { formatNumber, pick } from "@/lib/format";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -35,24 +35,35 @@ function QuizInner({ slug }: { slug: string }) {
   const [answers, setAnswers] = useState<number[]>([]);
   const [i, setI] = useState(0);
   const [remaining, setRemaining] = useState(0);
-  const [outcome, setOutcome] = useState<{ score: number; total: number; passed: boolean; answers: number[] } | null>(null);
+  const [outcome, setOutcome] = useState<{ score: number; total: number; passed: boolean; answers: number[]; correct: number[] } | null>(null);
   const startedAt = useRef(0);
   const answersRef = useRef<number[]>([]);
   useEffect(() => { answersRef.current = answers; }, [answers]);
 
-  const questions = course ? quizForCourse(course) : [];
+  // The server only serves the questions once the course is complete (before that the "locked" state below shows).
+  const unlocked = !!course && !!data && isEnrolled(data, slug) && courseProgress(course, data).complete;
+  const quiz = useQuiz(slug, unlocked);
+  const questions = quiz.data?.questions ?? [];
   const limit = questions.length * SECONDS_PER_QUESTION;
+  // One key per quiz run: the manual submit and the timer's auto-submit share it, and the in-flight flag stops both firing.
+  const idem = useIdempotencyKey();
+  const submitting = useRef(false);
 
   const finish = useCallback(async (given: number[]) => {
-    if (!course) return;
-    const filled = questions.map((_, k) => given[k] ?? -1);
-    const res = await submit.run(slug, filled, Math.round((Date.now() - startedAt.current) / 1000));
-    setOutcome({ score: res.result.score, total: res.result.total, passed: res.result.passed, answers: filled });
-    setPhase("done");
+    if (!course || submitting.current) return;
+    submitting.current = true;
+    try {
+      const filled = questions.map((_, k) => given[k] ?? -1);
+      const res = await submit.run(slug, filled, Math.round((Date.now() - startedAt.current) / 1000), { idempotencyKey: idem.key() });
+      setOutcome({ score: res.result.score, total: res.result.total, passed: res.result.passed, answers: filled, correct: res.result.correct });
+      setPhase("done");
+    } finally {
+      submitting.current = false;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [course, slug]);
+  }, [course, slug, questions]);
 
-  const start = () => { setAnswers([]); setI(0); setOutcome(null); startedAt.current = Date.now(); setRemaining(limit); setPhase("running"); };
+  const start = () => { idem.reset(); setAnswers([]); setI(0); setOutcome(null); startedAt.current = Date.now(); setRemaining(limit); setPhase("running"); };
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -69,6 +80,12 @@ function QuizInner({ slug }: { slug: string }) {
   const progress = courseProgress(course, data);
   if (!isEnrolled(data, slug) || !progress.complete) {
     return <div className="container-page py-20"><EmptyState title={t("lockedTitle")} description={t("lockedBody")} action={<Link href={`/learn/${slug}`} className={buttonVariants({ className: "rounded-full" })}>{t("continueLearning")}</Link>} /></div>;
+  }
+
+  if (quiz.isError) return <div className="container-page py-20"><EmptyState title={t("notFound")} /></div>;
+  if (!quiz.data) return <div className="container-page max-w-2xl space-y-4 py-16"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-64 rounded-3xl" /></div>;
+  if (questions.length === 0) {
+    return <div className="container-page py-20"><EmptyState title={t("noQuizTitle")} description={t("noQuizBody")} action={<Link href={`/learn/${slug}`} className={buttonVariants({ className: "rounded-full" })}>{t("continueLearning")}</Link>} /></div>;
   }
 
   const attempts = data.quizAttempts.filter((a) => a.courseSlug === slug);
@@ -144,12 +161,13 @@ function QuizInner({ slug }: { slug: string }) {
               <ol className="space-y-3">
                 {questions.map((qq, k) => {
                   const given = outcome.answers[k];
-                  const right = given === qq.answer;
+                  const answer = outcome.correct[k];
+                  const right = given === answer;
                   return (
                     <li key={qq.id} className="space-y-2 rounded-2xl border bg-card p-4">
                       <p className="flex gap-2 font-semibold">{right ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success-ink" /> : <XCircle className="mt-0.5 size-5 shrink-0 text-destructive" />}{pick(qq.q, locale)}</p>
                       <p className="ps-7 text-sm"><span className="text-muted-foreground">{t("yourAnswer")}: </span>{given >= 0 ? pick(qq.options[given], locale) : t("unanswered")}</p>
-                      {!right && <p className="ps-7 text-sm text-success-ink"><span className="font-semibold">{t("correct")}: </span>{pick(qq.options[qq.answer], locale)}</p>}
+                      {!right && <p className="ps-7 text-sm text-success-ink"><span className="font-semibold">{t("correct")}: </span>{pick(qq.options[answer], locale)}</p>}
                     </li>
                   );
                 })}

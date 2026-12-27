@@ -11,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale, id } = await params;
   const i = await metaInstructor(id);
-  return i ? { title: i.name[locale === "ar" ? "ar" : "en"] } : {};
+  return i ? { title: i.name[locale === "ar" ? "ar" : "en"] } : { robots: { index: false } };
 }
 
 export default async function InstructorPage({ params }: { params: Promise<{ locale: string; id: string }> }) {

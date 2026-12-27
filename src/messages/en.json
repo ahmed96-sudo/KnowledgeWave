@@ -878,7 +878,8 @@
       "label": "Coupon code",
       "apply": "Apply",
       "invalid": "That code isn’t valid.",
-      "hint": "Try WAVE10 or STUDENT20"
+      "hint": "Try WAVE10 or STUDENT20",
+      "failed": "Could not check the code. Please try again."
     },
     "summary": {
       "title": "Order summary",
@@ -912,7 +913,9 @@
     "review": "Review your answers",
     "yourAnswer": "Your answer",
     "unanswered": "No answer",
-    "correct": "Correct answer"
+    "correct": "Correct answer",
+    "noQuizTitle": "This course has no quiz",
+    "noQuizBody": "The instructor has not added a quiz to this course. You can keep learning or head back to your courses."
   },
   "area": {
     "forbiddenTitle": "You don’t have access to this area",
