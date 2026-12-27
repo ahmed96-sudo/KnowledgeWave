@@ -7,6 +7,7 @@ import { BookOpen, Compass, DollarSign, HelpCircle, Home, Info, Languages, Layou
 import { toast } from "sonner";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { api } from "@/lib/api";
 import { useSearch } from "@/lib/api/hooks";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { normalize } from "@/lib/search";
@@ -136,7 +137,7 @@ export function CommandPalette() {
                 <Languages /> {t("switchLanguage")}
               </CommandItem>
               {user && (
-                <CommandItem value="action-logout" onSelect={() => run(() => { markSignOut(); router.push("/"); signOut(); toast.success(nav("signedOut")); })}>
+                <CommandItem value="action-logout" onSelect={() => run(() => { void api.logout().catch(() => {}); markSignOut(); router.push("/"); signOut(); toast.success(nav("signedOut")); })}>
                   <LogOut /> {nav("logout")}
                 </CommandItem>
               )}

@@ -111,7 +111,15 @@
     "accountGone": "Your account is no longer available.",
     "forbidden": "You do not have permission to do that.",
     "conflict": "This changed since the entry was recorded.",
-    "invalid": "Please check the form and try again."
+    "invalid": "Please check the form and try again.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "unauthenticated": "Please sign in to continue.",
+    "notFound": "We couldn't find that.",
+    "validation": "Some fields are invalid. Check the form and try again.",
+    "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
+    "requestInProgress": "Still processing, please wait…",
+    "idempotencyKeyReuse": "This request was already sent with different details. Reload the page and try again.",
+    "resetLinkExpired": "This link has expired or was already used. Request a new one."
   },
   "home": {
     "hero": {
@@ -482,6 +490,10 @@
       "forgot": {
         "title": "Reset your password",
         "subtitle": "Enter your email and we will send you a reset link."
+      },
+      "reset": {
+        "title": "Choose a new password",
+        "subtitle": "Enter a new password for your account. The link works once and expires after 10 minutes."
       }
     },
     "panel": {
@@ -489,7 +501,11 @@
       "one": "Courses from expert instructors",
       "two": "Guided roadmaps and progress tracking",
       "three": "English and Arabic, on any device"
-    }
+    },
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "resetSubmit": "Set new password",
+    "resetDone": "Your password was updated. You can sign in now."
   },
   "notFound": {
     "title": "This page can’t be found",
@@ -818,7 +834,8 @@
     "resetConfirmTitle": "Reset everything?",
     "resetConfirmBody": "This clears your progress, notes, orders and Q&A in this browser. It cannot be undone.",
     "resetDone": "Demo data reset",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "actingPasswordNotice": "You are acting as another user: this changes YOUR admin password."
   },
   "review": {
     "title": "Rate this course",

@@ -7,7 +7,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { api } from "@/lib/api";
+import { api, isHttpMode } from "@/lib/api";
+import { onAuthLost } from "@/lib/api/http/client";
 import { useSession, useSessionReady } from "@/stores/session";
 import { useCart } from "@/stores/cart";
 import { usePrefs } from "@/stores/prefs";
@@ -42,14 +43,34 @@ function ResetCacheOnUserChange() {
 function SessionGuard() {
   const ready = useSessionReady();
   const t = useTranslations("errors");
+  // Any API call rejected because the account was banned/deleted or the session expired signs the user out right away.
+  useEffect(() => {
+    onAuthLost((code) => {
+      if (!useSession.getState().user) return;
+      useSession.getState().signOut();
+      toast.error(code === "banned" ? t("banned") : code === "gone" ? t("accountGone") : t("sessionExpired"));
+    });
+    return () => onAuthLost(null);
+  }, [t]);
   useEffect(() => {
     if (!ready) return;
     void (async () => {
-      const { user, realUser, signIn, signOut, exitActAs } = useSession.getState();
+      const { user, realUser, signIn, signOut, sync, exitActAs } = useSession.getState();
       const real = realUser ?? user;
-      if (!real) return;
-      const res = await api.checkSession(real.id);
-      if (res.status !== "ok") { signOut(); toast.error(res.status === "banned" ? t("banned") : t("accountGone")); return; }
+      // http mode: a fresh browser has no stored user but may still have a valid session cookie (hint cookie present).
+      if (!real && !(isHttpMode && document.cookie.includes("kw_session="))) return;
+      let res;
+      try { res = await api.checkSession(real?.id ?? ""); } catch { return; } // offline/5xx: keep what we have
+      if (res.status !== "ok") {
+        if (real) { signOut(); toast.error(res.status === "banned" ? t("banned") : t("accountGone")); }
+        else signOut(); // stale hint cookie
+        return;
+      }
+      if ("realUser" in res) { // http: one call answers for both identities
+        if (realUser && !res.realUser) toast.error(t("accountGone")); // the acted-as user was banned/deleted meanwhile
+        sync(res.user, res.realUser ?? null);
+        return;
+      }
       if (realUser && user) {
         const target = await api.checkSession(user.id);
         if (target.status === "gone") { exitActAs(); toast.error(t("accountGone")); }

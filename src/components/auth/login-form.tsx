@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
 import { LoginSchema, type LoginInput } from "@/lib/schemas";
 import { demoUsers, DEMO_PASSWORD } from "@/lib/mock-data";
 import { useSession } from "@/stores/session";
@@ -34,8 +35,7 @@ export function LoginForm() {
       toast.success(t("welcomeBack", { name: user.name }));
       router.push(safeNext());
     } catch (err) {
-      const code = err instanceof ApiError ? err.code : "generic";
-      setError("root", { message: code });
+      setError("root", { message: errorKey(err) });
     }
   };
 

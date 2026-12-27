@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // http mode: the browser only talks to this origin; /api/* is forwarded to the backend, so its cookies are first-party and no CORS is needed.
+  async rewrites() {
+    return process.env.NEXT_PUBLIC_API_MODE === "http"
+      ? [{ source: "/api/:path*", destination: `${process.env.API_ORIGIN ?? "http://localhost:4000"}/api/:path*` }]
+      : [];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "img.youtube.com" },

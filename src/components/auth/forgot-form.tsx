@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
 import { ForgotSchema, type ForgotInput } from "@/lib/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,7 @@ export function ForgotForm() {
   const t = useTranslations("auth");
   const e = useTranslations("errors");
   const [sent, setSent] = useState(false);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ForgotInput>({ resolver: zodResolver(ForgotSchema) });
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<ForgotInput>({ resolver: zodResolver(ForgotSchema) });
 
   if (sent) {
     return (
@@ -28,7 +29,10 @@ export function ForgotForm() {
     );
   }
   return (
-    <form noValidate onSubmit={handleSubmit(async (v) => { await api.forgotPassword(v.email); setSent(true); })} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit(async (v) => {
+      try { await api.forgotPassword(v.email); setSent(true); } catch (err) { setError("root", { message: errorKey(err) }); }
+    })} className="space-y-5">
+      {errors.root && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{e(errors.root.message ?? "generic")}</p>}
       <div className="space-y-2">
         <Label htmlFor="email">{t("email")}</Label>
         <Input id="email" type="email" autoComplete="email" className="h-11" aria-invalid={!!errors.email} {...register("email")} />

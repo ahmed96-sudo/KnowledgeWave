@@ -4,6 +4,7 @@ import { GraduationCap, LayoutDashboard, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
+import { api } from "@/lib/api";
 import { useSession } from "@/stores/session";
 import { markSignOut } from "@/lib/auth/signout-flag";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -44,7 +45,7 @@ export function UserMenu({ stacked = false }: { stacked?: boolean }) {
         <DropdownMenuItem onClick={() => router.push("/dashboard")}><LayoutDashboard /> {t("dashboard")}</DropdownMenuItem>
         {/* Instructors and admins land in their own area from "Dashboard"; this is how they reach what they are learning. */}
         {user.role !== "student" && <DropdownMenuItem onClick={() => router.push("/my-courses")}><GraduationCap /> {t("learning")}</DropdownMenuItem>}
-        <DropdownMenuItem onClick={() => { markSignOut(); router.push("/"); signOut(); toast.success(t("signedOut")); }}><LogOut /> {t("logout")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => { void api.logout().catch(() => {}); markSignOut(); router.push("/"); signOut(); toast.success(t("signedOut")); }}><LogOut /> {t("logout")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

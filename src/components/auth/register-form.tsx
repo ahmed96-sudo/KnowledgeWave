@@ -6,7 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { GraduationCap, Presentation } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
 import { RegisterSchema, type RegisterInput } from "@/lib/schemas";
 import { useSession } from "@/stores/session";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ export function RegisterForm() {
       toast.success(t("accountCreated"));
       router.push("/dashboard");
     } catch (err) {
-      setError("root", { message: err instanceof ApiError ? err.code : "generic" });
+      setError("root", { message: errorKey(err) });
     }
   };
 

@@ -28,6 +28,11 @@ export type RegisterInput = z.infer<typeof RegisterSchema>;
 export const ForgotSchema = z.object({ email: z.email({ message: "invalidEmail" }) });
 export type ForgotInput = z.infer<typeof ForgotSchema>;
 
+export const ResetPasswordSchema = z
+  .object({ next: z.string().min(8, { message: "passwordShort8" }), confirm: z.string() })
+  .refine((v) => v.next === v.confirm, { path: ["confirm"], message: "passwordMismatch" });
+export type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>;
+
 export const ContactSchema = z.object({
   name: z.string().min(2, { message: "nameShort" }),
   email: z.email({ message: "invalidEmail" }),

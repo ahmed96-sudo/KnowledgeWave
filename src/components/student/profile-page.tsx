@@ -12,6 +12,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { studentApi } from "@/lib/api/student";
 import { useAction, useUserData } from "@/lib/api/student-hooks";
 import { api, ApiError } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
 import { PasswordChangeSchema, ProfileSchema, type PasswordChangeInput, type ProfileInput } from "@/lib/schemas";
 import { useSession } from "@/stores/session";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -108,13 +109,15 @@ function SecurityTab() {
   const e = useTranslations("errors");
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<PasswordChangeInput>({ resolver: zodResolver(PasswordChangeSchema) });
   const user = useSession((s) => s.user);
+  const acting = useSession((s) => !!s.realUser);
 
   const onSubmit = async (v: PasswordChangeInput) => {
     if (!user) return;
     try {
       await api.changePassword(user.id, v.current, v.next);
     } catch (err) {
-      if (err instanceof ApiError) { setError("current", { message: "wrongPassword" }); return; }
+      if (err instanceof ApiError && err.code === "invalidCredentials") { setError("current", { message: "wrongPassword" }); return; }
+      if (err instanceof ApiError) { toast.error(e(errorKey(err))); return; }
       throw err;
     }
     toast.success(t("passwordChanged"));
@@ -122,6 +125,7 @@ function SecurityTab() {
   };
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="max-w-md space-y-5">
+      {acting && <p role="status" className="rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm">{t("actingPasswordNotice")}</p>}
       <div className="space-y-2"><Label htmlFor="current">{t("currentPassword")}</Label><PasswordInput id="current" autoComplete="current-password" aria-invalid={!!errors.current} {...register("current")} /><Err id="cur-err" msg={errors.current && e(errors.current.message ?? "required")} /></div>
       <div className="space-y-2"><Label htmlFor="next">{t("newPassword")}</Label><PasswordInput id="next" autoComplete="new-password" aria-invalid={!!errors.next} {...register("next")} /><Err id="next-err" msg={errors.next && e(errors.next.message ?? "passwordShort8")} /></div>
       <div className="space-y-2"><Label htmlFor="confirm">{t("confirmPassword")}</Label><PasswordInput id="confirm" autoComplete="new-password" aria-invalid={!!errors.confirm} {...register("confirm")} /><Err id="conf-err" msg={errors.confirm && e(errors.confirm.message ?? "passwordMismatch")} /></div>

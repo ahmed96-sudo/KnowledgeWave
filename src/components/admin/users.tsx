@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { adminApi, type UserRow } from "@/lib/api/admin";
 import { useAdminUsers, useUserLearning } from "@/lib/api/admin-hooks";
-import { toUser } from "@/lib/api";
+import { api } from "@/lib/api";
+import { errorKey } from "@/lib/api/errors";
 import { useCatalogAction } from "@/lib/api/instructor-hooks";
 import { allCourses } from "@/lib/data/catalog";
 import { formatCurrency, formatDate, pick } from "@/lib/format";
@@ -103,6 +104,7 @@ function Learning({ user, onClose }: { user: UserRow; onClose: () => void }) {
 
 export function AdminUsers() {
   const t = useTranslations("admin.users");
+  const e = useTranslations("errors");
   const locale = useLocale();
   const router = useRouter();
   const me = useSession((s) => (s.realUser ?? s.user)?.id);
@@ -119,8 +121,10 @@ export function AdminUsers() {
   const shown = useMemo(() => (data ?? []).filter((u) => (!role || u.role === role) && (!q || normalize(`${u.name} ${u.email}`).includes(normalize(q)))), [data, q, role]);
   const status = (u: UserRow) => (u.deletedAt ? "deleted" : u.bannedAt ? "banned" : "active");
 
-  const act = (u: UserRow) => {
-    actAs(toUser(u));
+  const act = async (u: UserRow) => {
+    let target;
+    try { target = await api.actAs(u.id); } catch (err) { toast.error(e(errorKey(err))); return; }
+    actAs(target);
     router.push(u.role === "admin" ? "/admin" : u.role === "instructor" ? "/instructor" : "/dashboard");
   };
 

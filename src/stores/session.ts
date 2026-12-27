@@ -11,13 +11,15 @@ type SessionState = {
   realUser: User | null;
   signIn: (user: User) => void;
   signOut: () => void;
+  /** Replace both users from `GET /auth/me` (http mode): the server is the source of truth. */
+  sync: (user: User, realUser: User | null) => void;
   actAs: (target: User) => void;
   exitActAs: () => void;
 };
 
 /**
- * Mock session. Sets small cookies the proxy reads for redirects.
- * Express replaces this with an httpOnly session cookie plus a `/me` call.
+ * Client copy of the session. Writes the small hint cookies the proxy reads for redirects (the backend sets them too).
+ * In http mode the real session is the httpOnly cookie and `GET /auth/me` overwrites this on every page load.
  */
 const writeCookie = (name: string, value: string | null) => {
   if (typeof document === "undefined") return;
@@ -42,6 +44,11 @@ export const useSession = create<SessionState>()(
         writeCookie(SESSION_COOKIE, null);
         writeCookie(ACTOR_COOKIE, null);
         set({ user: null, realUser: null });
+      },
+      sync: (user, realUser) => {
+        writeCookie(SESSION_COOKIE, user.role);
+        writeCookie(ACTOR_COOKIE, realUser ? "admin" : null);
+        set({ user, realUser });
       },
       actAs: (target) => {
         const real = get().realUser ?? get().user;
