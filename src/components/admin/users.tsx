@@ -152,10 +152,10 @@ export function AdminUsers() {
               {(["user", "role", "status", "courses", "joined"] as const).map((k) => <th key={k} className="px-5 py-3 text-start font-semibold">{t(`cols.${k}`)}</th>)}<th className="px-5 py-3"><span className="sr-only">{t("actions")}</span></th></tr></thead>
             <tbody className="divide-y">
               {shown.map((u) => (
-                <tr key={u.id} data-testid="user-row" data-email={u.email} className={cn(u.deletedAt && "opacity-60")}>
+                <tr key={u.id} data-testid="user-row" data-email={u.email} className={cn(u.deletedAt && "bg-muted/40")}>
                   <td className="px-5 py-3"><span className="block font-semibold">{u.name}{u.id === me && <span className="ms-2 text-xs font-normal text-muted-foreground">({t("you")})</span>}</span><span className="text-xs text-muted-foreground" dir="ltr">{u.email}</span></td>
                   <td className="px-5 py-3"><Badge variant="secondary" className="rounded-md">{t(`roles.${u.role}`)}</Badge></td>
-                  <td className="px-5 py-3"><Badge className={cn("rounded-md", status(u) === "active" ? "bg-success/15 text-success-ink" : status(u) === "banned" ? "bg-warning/15 text-warning-ink" : "bg-destructive/10 text-destructive")}>{t(`status.${status(u)}`)}</Badge></td>
+                  <td className="px-5 py-3"><Badge className={cn("rounded-md", status(u) === "active" ? "bg-success/15 text-success-ink" : status(u) === "banned" ? "bg-warning/15 text-warning-ink" : "bg-destructive/10 text-destructive-ink")}>{t(`status.${status(u)}`)}</Badge></td>
                   <td className="px-5 py-3 tabular-nums">{u.enrollments}</td>
                   <td className="px-5 py-3 text-muted-foreground">{formatDate(u.createdAt, locale)}</td>
                   <td className="px-5 py-3 text-end">

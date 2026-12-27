@@ -1169,7 +1169,10 @@
         }
       },
       "saveChanges": "Save changes",
-      "savedChanges": "Saved changes to “{title}”"
+      "savedChanges": "Saved changes to “{title}”",
+      "noInstructorTitle": "Create an instructor first",
+      "noInstructorBody": "Every course belongs to an instructor, and there are none yet. Open Users and change an account's role to instructor, then come back.",
+      "noInstructorAction": "Go to users"
     }
   },
   "admin": {

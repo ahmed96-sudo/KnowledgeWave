@@ -12,8 +12,9 @@ Commands:
 ```bash
 npm run typecheck     # tsc --noEmit
 npm run lint          # eslint
-npm test              # Vitest, 13 files / 138 tests
-npm run e2e           # Playwright, builds the app, serves it on :3200, runs 95 tests
+npm test              # Vitest, 20 files / 179 tests
+npm run e2e           # Playwright on the mock: builds the app, serves it on :3200, 97 tests (+10 http-only, skipped)
+PW_API_MODE=http npm run e2e   # Playwright on the REAL backend: see "Running against the real backend" below
 npm run e2e:ui        # Playwright's interactive UI
 npm run e2e:report    # open the last HTML report
 ```
@@ -76,3 +77,25 @@ Because the mock database is the browser's `localStorage`, each test gets a fres
 ## Quality gates run before phase sign-off
 
 `typecheck` → `lint` → `vitest` → `playwright` (full) → `next build`. All green at the end of phase 6.
+
+## Unit tests added for the backend connection
+
+| File | Covers |
+| --- | --- |
+| `lib/api/http/client.test.ts`, `idempotency.test.ts` | Request shapes (`/api`, cookies, CSRF header), `ApiError` mapping (code, details, request id), the global "session lost" handler, retries only with a key and always the same key, the key holder |
+| `lib/api/http/catalog.test.ts`, `staff.test.ts` | Query strings, wishlist verbs, progress `day`, instructor/admin routes and verbs, chart dates, the 3-step video upload with a fake XHR |
+| `lib/api/http/coverage.test.ts` | Every mock function has an http counterpart (so nothing silently falls back to the mock) |
+| `components/auth/reset-form.test.tsx`, `components/player/quiz-page.test.tsx`, `stores/stores.test.ts` | Reset-password page, the "this course has no quiz" state, the cart coupon and its v0 migration |
+
+## Running against the real backend
+
+`PW_API_MODE=http npm run e2e` builds the app in http mode on **port 3000** (the backend's `CORS_ORIGIN`), runs **one test at a time** with no retries (the tests share one database), and:
+
+- **Logs in once per role** in `e2e/global-setup.ts` and keeps the sessions in `e2e/.auth` (git-ignored), so repeated runs do not spend the backend's login limit (10 per 15 minutes per IP). Tests never log those sessions out.
+- **Needs a freshly seeded database** (`npx prisma migrate reset --force && npm run seed` in the backend) and stops with that instruction if it finds a used one, because several specs assert the seeded data and some change the demo learner. `E2E_ALLOW_DIRTY=1` skips the check (fine for `http-flows.spec.ts` alone).
+- **Skips** the specs that need the mock's per-browser database or change shared data (`needsMock(...)` in `e2e/support.ts`; the reason is the skip message in the report).
+- Needs `npm run dev` stopped (same port) and the backend running.
+
+`e2e/http-flows.spec.ts` runs only in this mode and brings its own data (a throwaway learner, category and course, soft-deleted afterwards): login/logout with its own session, checkout (decline, double click, key replay, coupon), quiz with a double click, a ban signing the user out, an instructor upload with a learner streaming it and a course without a quiz, and the admin flows (reset password email, refund, audit conflict/force/already-reverted, act as). `E2E_BIG_UPLOAD=1` adds a real 500 MB upload (needs about 1 GB of disk; the file is removed afterwards).
+
+What still needs a person is in [`MANUAL_TEST_CHECKLIST.md`](MANUAL_TEST_CHECKLIST.md).

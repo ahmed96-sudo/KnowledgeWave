@@ -60,7 +60,7 @@ describe("httpApi auth", () => {
     mockFetch(reply(200, { status: "ok", user, realUser: null }), reply(403, { error: { code: "banned" } }), reply(401, { error: { code: "unauthenticated" } }));
     await expect(httpApi.checkSession("1")).resolves.toEqual({ status: "ok", user, realUser: null });
     await expect(httpApi.checkSession("1")).resolves.toEqual({ status: "banned" });
-    await expect(httpApi.checkSession("1")).resolves.toEqual({ status: "gone" });
+    await expect(httpApi.checkSession("1")).resolves.toEqual({ status: "expired" });
   });
   it("change/reset/forgot password request shapes", async () => {
     const f = mockFetch(reply(204), reply(204), reply(204));

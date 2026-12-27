@@ -29,4 +29,4 @@ How to read this: if you are reviewing the code to understand it, read **01 → 
 
 - 26 courses, 12 instructors, 8 categories, 6 roadmaps; English and Arabic.
 - Roles: student, instructor, admin. Demo password for the three seeded accounts: `demo1234`.
-- Test commands: `npm run typecheck`, `npm run lint`, `npm test` (138 tests), `npm run e2e` (95 tests).
+- Test commands: `npm run typecheck`, `npm run lint`, `npm test` (179 tests), `npm run e2e` (97 mock tests; `PW_API_MODE=http npm run e2e` runs the real-backend version).

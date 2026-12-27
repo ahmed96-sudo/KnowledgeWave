@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 const STEPS: Step[] = ["basics", "curriculum", "quiz", "pricing"];
 
-function BuilderForm({ initial, backHref }: { initial?: Course; backHref: string }) {
+function BuilderForm({ initial, backHref, defaultInstructorId }: { initial?: Course; backHref: string; defaultInstructorId: string }) {
   const t = useTranslations("instructor.builder");
   const locale = useLocale();
   const router = useRouter();
@@ -37,7 +37,7 @@ function BuilderForm({ initial, backHref }: { initial?: Course; backHref: string
   const idem = useIdempotencyKey();
   const once = useOnceAtATime();
   const isAdmin = (realUser ?? user)?.role === "admin";
-  const [draft, setDraft] = useState<Draft>(() => (initial ? draftFromCourse(initial) : emptyDraft(user?.instructorId ?? "omar-haddad")));
+  const [draft, setDraft] = useState<Draft>(() => (initial ? draftFromCourse(initial) : emptyDraft(user?.instructorId ?? defaultInstructorId)));
   const [step, setStep] = useState<Step>("basics");
   const [tried, setTried] = useState(false);
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -108,8 +108,17 @@ function BuilderForm({ initial, backHref }: { initial?: Course; backHref: string
 /** Create (no slug) or edit (slug) a course. The admin area reuses this with its own `backHref`. */
 export function CourseBuilder({ slug, backHref = "/instructor/courses" }: { slug?: string; backHref?: string }) {
   const t = useTranslations("instructor.builder");
+  const user = useSession((s) => s.user);
   const { data, isPending, isError } = useCourseForEdit(slug);
+  // A new course needs an owner. Instructors own their own; an admin has no instructor profile, so the draft starts with the
+  // first real instructor (always one of the dropdown's options) instead of a name that may not exist on this server.
+  const needsDefault = !slug && !user?.instructorId;
+  const { data: instructors, isPending: loadingInstructors } = useInstructors();
   if (slug && isPending) return <div className="space-y-4"><Skeleton className="h-12 w-72" /><Skeleton className="h-96 rounded-3xl" /></div>;
   if (slug && (isError || !data)) return <EmptyState title={t("notFound")} action={<Link href={backHref} className={buttonVariants({ className: "rounded-full" })}>{t("back")}</Link>} />;
-  return <BuilderForm key={slug ?? "new"} initial={data} backHref={backHref} />;
+  if (needsDefault && loadingInstructors) return <div className="space-y-4"><Skeleton className="h-12 w-72" /><Skeleton className="h-96 rounded-3xl" /></div>;
+  if (needsDefault && !instructors?.length) {
+    return <EmptyState title={t("noInstructorTitle")} description={t("noInstructorBody")} action={<Link href="/admin/users" className={buttonVariants({ className: "rounded-full" })}>{t("noInstructorAction")}</Link>} />;
+  }
+  return <BuilderForm key={slug ?? "new"} initial={data} backHref={backHref} defaultInstructorId={instructors?.[0]?.id ?? ""} />;
 }

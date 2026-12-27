@@ -40,6 +40,9 @@ function ResetCacheOnUserChange() {
  * Runs once per page load after the session is restored: a banned or deleted account is signed out,
  * and role/name changes made by an admin are picked up. This is how "bans apply on the next page load" works.
  */
+/** The session check and the global "auth lost" handler can both fire for one event; one shared id keeps it to a single toast. */
+const AUTH_TOAST = "auth-lost";
+
 function SessionGuard() {
   const ready = useSessionReady();
   const t = useTranslations("errors");
@@ -48,7 +51,7 @@ function SessionGuard() {
     onAuthLost((code) => {
       if (!useSession.getState().user) return;
       useSession.getState().signOut();
-      toast.error(code === "banned" ? t("banned") : code === "gone" ? t("accountGone") : t("sessionExpired"));
+      toast.error(code === "banned" ? t("banned") : code === "gone" ? t("accountGone") : t("sessionExpired"), { id: AUTH_TOAST });
     });
     return () => onAuthLost(null);
   }, [t]);
@@ -62,7 +65,7 @@ function SessionGuard() {
       let res;
       try { res = await api.checkSession(real?.id ?? ""); } catch { return; } // offline/5xx: keep what we have
       if (res.status !== "ok") {
-        if (real) { signOut(); toast.error(res.status === "banned" ? t("banned") : t("accountGone")); }
+        if (real) { signOut(); toast.error(res.status === "banned" ? t("banned") : res.status === "expired" ? t("sessionExpired") : t("accountGone"), { id: AUTH_TOAST }); }
         else signOut(); // stale hint cookie
         return;
       }

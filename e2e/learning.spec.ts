@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { open, signInAs } from "./support";
+import { open, signInAs, needsMock } from "./support";
 
 test.beforeEach(async ({ page }) => { await signInAs(page, "student"); });
 
@@ -37,6 +37,8 @@ test.describe("dashboard and my courses", () => {
   });
 
   test("a finished course can be reviewed and the review shows on the course page", async ({ page }) => {
+
+    needsMock("rewrites the shared demo student's review");
     await open(page, "/en/my-courses");
     await page.getByRole("button", { name: "Edit your review" }).click();
     await page.getByRole("radio", { name: "4 stars" }).click();
@@ -97,6 +99,8 @@ test.describe("course player", () => {
   });
 
   test("Q&A shows seeded threads and accepts a new question", async ({ page }) => {
+
+    needsMock('posts a permanent question');
     await open(page, "/en/learn/python-for-beginners/python-for-beginners-s1-l1");
     await page.getByRole("tab", { name: "Q&A" }).click();
     await expect(page.getByText("Could you suggest some extra practice")).toBeVisible();
@@ -188,6 +192,8 @@ test.describe("wishlist, notifications and profile", () => {
   });
 
   test("profile edits show up across the app, and demo data can be reset", async ({ page }) => {
+
+    needsMock("'Reset demo data' does not exist on the backend");
     await open(page, "/en/profile");
     await page.getByLabel("Full name").fill("Zed Learner");
     await page.getByRole("button", { name: "Save changes" }).click();

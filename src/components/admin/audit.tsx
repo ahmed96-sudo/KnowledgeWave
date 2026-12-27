@@ -19,8 +19,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/utils";
 
 const tone: Record<AuditEntry["action"], string> = {
-  create: "bg-success/15 text-success-ink", update: "bg-primary/10 text-primary", delete: "bg-destructive/10 text-destructive", restore: "bg-success/15 text-success-ink",
-  revert: "bg-warning/15 text-warning-ink", refund: "bg-warning/15 text-warning-ink", ban: "bg-destructive/10 text-destructive", unban: "bg-success/15 text-success-ink",
+  create: "bg-success/15 text-success-ink", update: "bg-primary/10 text-primary", delete: "bg-destructive/10 text-destructive-ink", restore: "bg-success/15 text-success-ink",
+  revert: "bg-warning/15 text-warning-ink", refund: "bg-warning/15 text-warning-ink", ban: "bg-destructive/10 text-destructive-ink", unban: "bg-success/15 text-success-ink",
 };
 
 const pretty = (v: unknown) => (v === null || v === undefined ? "—" : JSON.stringify(v, null, 2));
@@ -56,7 +56,7 @@ export function AdminAudit() {
       {data && shown.length === 0 && <EmptyState title={t("emptyTitle")} description={t("emptyBody")} />}
       <ul className="space-y-3">
         {shown.map((e) => (
-          <li key={e.id} data-testid="audit-row" data-action={e.action} className={cn("flex flex-wrap items-center gap-3 rounded-3xl border bg-card p-4 shadow-card", e.revertedBy && "opacity-70")}>
+          <li key={e.id} data-testid="audit-row" data-action={e.action} className={cn("flex flex-wrap items-center gap-3 rounded-3xl border bg-card p-4 shadow-card", e.revertedBy && "bg-muted/40")}>
             <Badge className={cn("rounded-md capitalize", tone[e.action])}>{e.action}</Badge>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{e.summary}</p>

@@ -74,7 +74,7 @@ export function AdminReviews() {
       {data && shown.length === 0 && <EmptyState title={t("emptyTitle")} />}
       <ul className="space-y-3">
         {shown.slice(0, 60).map((r) => (
-          <li key={r.id} className={cn("flex flex-wrap items-start justify-between gap-3 rounded-3xl border bg-card p-4 shadow-card", r.hidden && "opacity-60")} data-testid="review-row">
+          <li key={r.id} className={cn("flex flex-wrap items-start justify-between gap-3 rounded-3xl border bg-card p-4 shadow-card", r.hidden && "bg-muted/40")} data-testid="review-row">
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-xs font-semibold text-primary">{pick(courses.find((c) => c.slug === r.slug)?.title ?? { en: r.slug, ar: r.slug }, locale)}</p>
               <p className="flex items-center gap-2 text-sm"><span className="font-semibold">{pick(r.author, locale)}</span><RatingStars value={r.rating} className="size-3.5" /><span className="text-xs text-muted-foreground">{formatDate(r.date, locale)}</span>{r.hidden && <Badge variant="secondary" className="rounded-md">{t("hidden")}</Badge>}</p>

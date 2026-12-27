@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { open, signInAs, signOutQuietly, switchTo } from "./support";
+import { open, signInAs, signOutQuietly, switchTo, needsMock } from "./support";
 
 const userRow = (page: Page, email: string) => page.getByTestId("user-row").filter({ hasText: email });
 const menuFor = async (page: Page, email: string, item: string | RegExp) => {
@@ -48,6 +48,8 @@ test.describe("users", () => {
   });
 
   test("a ban applies on the next page load, blocks login, and can be lifted", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/users");
     await menuFor(page, "student@knowledgewave.dev", "Ban");
     await expect(page.getByText("User banned")).toBeVisible();
@@ -78,6 +80,8 @@ test.describe("users", () => {
   });
 
   test("a role change takes effect on the next page load", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/users");
     await menuFor(page, "student@knowledgewave.dev", "Edit details");
     await page.getByLabel("Role", { exact: true }).last().selectOption("instructor");
@@ -91,6 +95,8 @@ test.describe("users", () => {
   });
 
   test("deleted users can't log in and can be restored", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/users");
     await menuFor(page, "student@knowledgewave.dev", "Delete");
     await expect(userRow(page, "student@knowledgewave.dev")).toContainText("Deleted");
@@ -115,6 +121,7 @@ test.describe("users", () => {
 
 test.describe("act as another user", () => {
   test("shows the banner, audits what you do, keeps /admin reachable, and exits", async ({ page }) => {
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/users");
     await menuFor(page, "student@knowledgewave.dev", "Act as this user");
     await expect(page).toHaveURL(/\/en\/dashboard$/);
@@ -146,6 +153,8 @@ test.describe("act as another user", () => {
   });
 
   test("acting as an instructor opens the instructor area", async ({ page }) => {
+
+    needsMock('needs a known instructor learner record; act-as is covered in http-flows.spec.ts');
     await open(page, "/en/admin/users");
     await menuFor(page, "instructor@knowledgewave.dev", "Act as this user");
     await expect(page).toHaveURL(/\/en\/instructor$/);
@@ -156,6 +165,7 @@ test.describe("act as another user", () => {
 
 test.describe("learning data, orders and refunds", () => {
   test("enrolls a learner and resets progress", async ({ page }) => {
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/users");
     await menuFor(page, "student@knowledgewave.dev", "Learning data");
     const dialog = page.getByRole("dialog");
@@ -170,6 +180,8 @@ test.describe("learning data, orders and refunds", () => {
   });
 
   test("refunds a purchase (access removed) and the refund can be reverted", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     // the learner buys a course
     await switchTo(page, "student");
     await open(page, "/en/courses/seo-for-beginners");
@@ -204,6 +216,7 @@ test.describe("learning data, orders and refunds", () => {
 
 test.describe("content management", () => {
   test("hiding a review removes it from the course page; restoring brings it back", async ({ page }) => {
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/courses/react-from-scratch");
     const text = await page.locator("section").filter({ hasText: "Learner reviews" }).locator("li p").first().innerText();
     await open(page, "/en/admin/reviews");
@@ -220,6 +233,8 @@ test.describe("content management", () => {
   });
 
   test("unpublishing a course hides it from the catalog; a deleted course can be restored", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/courses");
     const row = page.getByTestId("course-row").filter({ hasText: "Photoshop for Beginners" }).first();
     await row.getByRole("button", { name: /More actions/ }).click();
@@ -241,6 +256,8 @@ test.describe("content management", () => {
   });
 
   test("edits any course in the builder without changing its status", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/courses");
     await page.getByTestId("course-row").filter({ hasText: "Complete JavaScript Guide" }).getByRole("link", { name: "Edit" }).click();
     await expect(page).toHaveURL(/\/en\/admin\/courses\/javascript-complete-guide\/edit/);
@@ -260,6 +277,8 @@ test.describe("content management", () => {
   });
 
   test("categories: add one, see it in the catalog filters, delete it", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/categories");
     await page.getByRole("button", { name: "Add category" }).click();
     await page.locator("#cat-name-en").fill("E2E Languages");
@@ -274,6 +293,8 @@ test.describe("content management", () => {
   });
 
   test("coupons: create one learners can use, then deactivate it", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/coupons");
     await page.getByRole("button", { name: "Add coupon" }).click();
     await page.locator("#c-code").fill("e2e15");
@@ -301,6 +322,7 @@ test.describe("content management", () => {
 
 test.describe("audit log", () => {
   test("warns when later changes exist and only reverts when forced", async ({ page }) => {
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/categories");
     await page.getByRole("button", { name: "Add category" }).click();
     await page.locator("#cat-name-en").fill("Conflict Topic");
@@ -323,6 +345,8 @@ test.describe("audit log", () => {
   });
 
   test("a revert can itself be redone", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/admin/coupons");
     await page.getByRole("button", { name: "Add coupon" }).click();
     await page.locator("#c-code").fill("redo5");
@@ -340,6 +364,8 @@ test.describe("audit log", () => {
   });
 
   test("details show before and after", async ({ page }) => {
+
+    needsMock('needs an audit entry that only the mock seed creates');
     await open(page, "/en/admin/coupons");
     await page.getByRole("button", { name: "Add coupon" }).click();
     await page.locator("#c-code").fill("peek5");
@@ -352,6 +378,8 @@ test.describe("audit log", () => {
   });
 
   test("works in Arabic", async ({ page }) => {
+
+    needsMock('needs an audit entry that only the mock seed creates');
     await open(page, "/ar/admin/audit");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("heading", { level: 1, name: "سجل التدقيق" })).toBeVisible();

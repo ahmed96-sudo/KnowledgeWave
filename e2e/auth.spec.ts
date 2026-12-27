@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginViaUi, open, signInAs } from "./support";
+import { loginViaUi, open, signInAs, needsMock } from "./support";
 
 test.describe("access control", () => {
   test("guests are redirected to login and the destination is kept", async ({ page }) => {
@@ -34,6 +34,7 @@ test.describe("access control", () => {
 
 test.describe("login, logout and registration", () => {
   test("demo student can log in and out", async ({ page }) => {
+    needsMock('logging out would end the saved session that other tests share (http-flows.spec.ts logs in and out with its own session)');
     await loginViaUi(page, "Student");
     await expect(page.getByRole("heading", { name: /Hi Amira/ })).toBeVisible();
     await page.getByRole("button", { name: /Account menu/ }).click();
@@ -58,6 +59,8 @@ test.describe("login, logout and registration", () => {
   });
 
   test("a new account can be registered, signs in, and can log in again later", async ({ page }) => {
+
+    needsMock('registration is rate limited (10/hour) and creates permanent users');
     await open(page, "/en/register");
     await page.getByLabel("Full name").fill("Nora Tester");
     await page.getByLabel("Email address", { exact: true }).fill("nora.tester@example.com");
@@ -75,6 +78,8 @@ test.describe("login, logout and registration", () => {
   });
 
   test("rejects an email that is already registered", async ({ page }) => {
+
+    needsMock('registration is rate limited (10/hour)');
     await open(page, "/en/register");
     await page.getByLabel("Full name").fill("Someone Else");
     await page.getByLabel("Email address", { exact: true }).fill("student@knowledgewave.dev");

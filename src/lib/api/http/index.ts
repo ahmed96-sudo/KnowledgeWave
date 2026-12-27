@@ -15,14 +15,15 @@ export const httpApi = {
   /** The first argument (a user id) is ignored: the session cookie says who is calling. */
   changePassword: (userId: string, current: string, next: string) => { void userId; return http("POST", "/auth/change-password", { current, next }); },
   /** Maps `GET /auth/me` onto the union the SessionGuard already understands. `realUser` is set while an admin is acting. */
-  async checkSession(userId: string): Promise<{ status: "ok"; user: User; realUser: User | null } | { status: "gone" | "banned" }> {
+  async checkSession(userId: string): Promise<{ status: "ok"; user: User; realUser: User | null } | { status: "gone" | "banned" | "expired" }> {
     void userId;
     try {
       const res = await http<{ status: "ok"; user: User; realUser: User | null }>("GET", "/auth/me");
       return { status: "ok", user: res.user, realUser: res.realUser };
     } catch (err) {
       if (err instanceof ApiError && (err.code === "banned" || err.code === "gone")) return { status: err.code };
-      if (err instanceof ApiError && err.code === "unauthenticated") return { status: "gone" };
+      // no valid session (expired, or ended by a ban/password change): not the same as a deleted account
+      if (err instanceof ApiError && err.code === "unauthenticated") return { status: "expired" };
       throw err;
     }
   },

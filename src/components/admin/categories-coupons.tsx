@@ -76,7 +76,7 @@ export function AdminCategories() {
       {!data && <Skeleton className="h-48 rounded-3xl" />}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.map((c) => (
-          <li key={c.slug} className={cn("flex items-center gap-4 rounded-3xl border bg-card p-4 shadow-card", c.deletedAt && "opacity-60")} data-testid="category-row">
+          <li key={c.slug} className={cn("flex items-center gap-4 rounded-3xl border bg-card p-4 shadow-card", c.deletedAt && "bg-muted/40")} data-testid="category-row">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-primary"><CategoryIcon name={c.icon} className="size-6" /></span>
             <div className="min-w-0 flex-1"><p className="font-bold">{pick(c.name, locale)} {c.deletedAt && <Badge variant="secondary" className="ms-1 rounded-md">{t("deleted")}</Badge>}</p><p className="truncate text-xs text-muted-foreground" dir="ltr">{c.slug}</p></div>
             <Button variant="ghost" size="icon" aria-label={t("edit", { name: pick(c.name, locale) })} onClick={() => setEditing(c)} disabled={!!c.deletedAt}><Pencil /></Button>
@@ -127,7 +127,7 @@ export function AdminCoupons() {
       {!data && <Skeleton className="h-40 rounded-3xl" />}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.map((c) => (
-          <li key={c.code} className={cn("flex items-center gap-4 rounded-3xl border bg-card p-4 shadow-card", c.deletedAt && "opacity-60")} data-testid="coupon-row">
+          <li key={c.code} className={cn("flex items-center gap-4 rounded-3xl border bg-card p-4 shadow-card", c.deletedAt && "bg-muted/40")} data-testid="coupon-row">
             <div className="min-w-0 flex-1"><p className="font-mono text-lg font-bold" dir="ltr">{c.code}</p><p className="text-sm text-muted-foreground">{t("off", { percent: c.percent })}</p></div>
             {c.deletedAt ? <Badge variant="secondary" className="rounded-md">{t("deleted")}</Badge> : <Badge className={cn("rounded-md", c.active ? "bg-success/15 text-success-ink" : "bg-muted text-muted-foreground")}>{t(c.active ? "activeLabel" : "inactive")}</Badge>}
             <Button variant="ghost" size="icon" aria-label={t("edit", { code: c.code })} onClick={() => setEditing(c)} disabled={!!c.deletedAt}><Pencil /></Button>

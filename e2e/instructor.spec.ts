@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { open, signInAs, signOutQuietly, switchTo } from "./support";
+import { open, signInAs, signOutQuietly, switchTo, needsMock } from "./support";
 
 const fixture = path.join(__dirname, "fixtures", "sample.webm");
 
@@ -50,6 +50,8 @@ test.describe("instructor dashboard and lists", () => {
   });
 
   test("students page shows real learners and labelled demo rows, and filters", async ({ page }) => {
+
+    needsMock('the real backend has no demo rows');
     await open(page, "/en/instructor/students");
     await expect(page.getByTestId("student-row").filter({ hasText: "Amira Student" })).toBeVisible();
     await expect(page.getByText("Demo").first()).toBeVisible();
@@ -58,6 +60,8 @@ test.describe("instructor dashboard and lists", () => {
   });
 
   test("questions can be answered and resolved", async ({ page }) => {
+
+    needsMock('writes a permanent answer on seeded data');
     await open(page, "/en/instructor/questions");
     // Seeded questions already have an instructor reply, so the "Open" tab starts empty.
     await expect(page.getByText("No questions here")).toBeVisible();
@@ -94,6 +98,8 @@ test.describe("course builder", () => {
   test.beforeEach(async ({ page }) => { await signInAs(page, "instructor"); });
 
   test("builds a course with a YouTube lesson and an uploaded video, reorders, publishes, and a learner can watch it", async ({ page }) => {
+
+    needsMock('creates a public course; http-flows.spec.ts does it with unique data and cleans up');
     await open(page, "/en/instructor/courses/new");
     await fillBasics(page, "E2E Builder Course");
     await page.getByRole("button", { name: "Curriculum" }).click();
@@ -168,6 +174,8 @@ test.describe("course builder", () => {
   });
 
   test("a draft stays private; unpublishing hides a course; deleting removes it", async ({ page }) => {
+
+    needsMock('changes shared data on the real backend; covered with unique data in http-flows.spec.ts');
     await open(page, "/en/instructor/courses/new");
     await page.locator("#title-en").fill("Private Draft Course");
     await page.getByRole("button", { name: "Curriculum" }).click();

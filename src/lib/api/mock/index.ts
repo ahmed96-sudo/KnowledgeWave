@@ -156,7 +156,7 @@ export const mockApi = {
    * Checked once per page load: has this account been banned, deleted or changed since sign-in?
    * Returns the fresh user so role changes apply on the next load.
    */
-  async checkSession(userId: string): Promise<{ status: "ok"; user: User; realUser?: User | null } | { status: "gone" | "banned" }> {
+  async checkSession(userId: string): Promise<{ status: "ok"; user: User; realUser?: User | null } | { status: "gone" | "banned" | "expired" }> {
     const a = getAccount(userId);
     if (!a || a.deletedAt) return { status: "gone" };
     if (a.bannedAt) return { status: "banned" };

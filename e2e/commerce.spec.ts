@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { open, signInAs } from "./support";
+import { open, signInAs, needsMock } from "./support";
 
 test.describe("cart and checkout", () => {
   test("buys a paid course with a coupon, handles a declined card first, then shows the receipt", async ({ page }) => {
+    needsMock('buys a course for the shared demo student; http-flows.spec.ts does it with a fresh learner');
     await signInAs(page, "student");
     await open(page, "/en/courses/seo-for-beginners");
     await page.getByRole("button", { name: "Add to cart" }).first().click();
@@ -56,6 +57,8 @@ test.describe("cart and checkout", () => {
   });
 
   test("free courses enroll without a card", async ({ page }) => {
+
+    needsMock('enrolls the shared demo student');
     await signInAs(page, "student");
     await open(page, "/en/courses/graphic-design-essentials");
     await page.getByRole("button", { name: "Enroll for free" }).first().click();
