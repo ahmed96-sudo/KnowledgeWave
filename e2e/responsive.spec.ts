@@ -1,5 +1,5 @@
-import { expect, test } from "./test";
-import { horizontalOverflow, open, signInAs } from "./support";
+import { test } from "./test";
+import { expectNoHorizontalOverflow, open, signInAs } from "./support";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -10,7 +10,7 @@ for (const lang of ["en", "ar"]) {
   test(`public pages fit a 390px phone (${lang})`, async ({ page }) => {
     for (const p of publicPaths) {
       await open(page, `/${lang}${p}`);
-      expect(await horizontalOverflow(page), `${lang}${p} overflows horizontally`).toBeLessThanOrEqual(1);
+      await expectNoHorizontalOverflow(page, `${lang}${p}`);
     }
   });
 
@@ -19,7 +19,7 @@ for (const lang of ["en", "ar"]) {
     for (const p of learnerPaths) {
       await open(page, `/${lang}${p}`);
       await page.waitForTimeout(600);
-      expect(await horizontalOverflow(page), `${lang}${p} overflows horizontally`).toBeLessThanOrEqual(1);
+      await expectNoHorizontalOverflow(page, `${lang}${p}`);
     }
   });
 }
@@ -33,7 +33,7 @@ for (const lang of ["en", "ar"]) {
     for (const p of instructorPaths) {
       await open(page, `/${lang}${p}`);
       await page.waitForTimeout(600);
-      expect(await horizontalOverflow(page), `${lang}${p} overflows horizontally`).toBeLessThanOrEqual(1);
+      await expectNoHorizontalOverflow(page, `${lang}${p}`);
     }
   });
 
@@ -42,7 +42,25 @@ for (const lang of ["en", "ar"]) {
     for (const p of adminPaths) {
       await open(page, `/${lang}${p}`);
       await page.waitForTimeout(600);
-      expect(await horizontalOverflow(page), `${lang}${p} overflows horizontally`).toBeLessThanOrEqual(1);
+      await expectNoHorizontalOverflow(page, `${lang}${p}`);
+    }
+  });
+}
+
+// Fonts differ a little between machines (macOS, Linux CI, phones). Layouts must not depend on text being exactly as wide as on the
+// developer's machine: with every letter ~7% wider, the data-heavy pages must still fit the screen (this caught a card whose width
+// followed its longest course title).
+const wider = [["student", ["/dashboard", "/orders", "/profile"]], ["instructor", ["/instructor", "/instructor/analytics", "/instructor/students"]], ["admin", ["/admin", "/admin/users", "/admin/audit"]]] as const;
+for (const [role, paths] of wider) {
+  test(`${role} pages still fit a 390px phone with wider text`, async ({ page }) => {
+    await signInAs(page, role);
+    for (const lang of ["en", "ar"]) {
+      for (const p of paths) {
+        await open(page, `/${lang}${p}`);
+        await page.addStyleTag({ content: "body { letter-spacing: 0.8px; }" });
+        await page.waitForTimeout(600);
+        await expectNoHorizontalOverflow(page, `${lang}${p} (wider text)`);
+      }
     }
   });
 }

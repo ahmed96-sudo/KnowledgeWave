@@ -53,7 +53,7 @@ export function CourseAnalytics({ courses: given }: { courses?: { slug: string; 
               <div key={label} className="rounded-3xl border bg-card p-5 shadow-card"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-3xl font-extrabold text-primary">{value}</dd></div>
             ))}
           </dl>
-          <div className="grid gap-6 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Card title={t("enrollmentsTitle")} aria={t("enrollmentsAria", { count: totalEnroll })}>
               <ResponsiveContainer width="100%" height="100%"><AreaChart data={series} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" /><XAxis dataKey="label" tickLine={false} axisLine={false} interval={12} tick={tick} /><YAxis tickLine={false} axisLine={false} allowDecimals={false} tick={tick} />

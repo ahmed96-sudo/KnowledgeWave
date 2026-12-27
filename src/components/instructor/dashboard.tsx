@@ -62,16 +62,16 @@ export function InstructorDashboard() {
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <section className="rounded-3xl border bg-card p-5 shadow-card" aria-labelledby="top-title">
           <h2 id="top-title" className="mb-4 font-bold">{t("topCourses")}</h2>
           <ul className="divide-y">
             {data.top.map(({ course, students, revenue30 }) => (
               <li key={course.slug} className="flex items-center gap-3 py-3 text-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={course.thumbnail} alt="" className="aspect-video w-16 rounded-lg object-cover" />
+                <img src={course.thumbnail} alt="" className="aspect-video w-16 shrink-0 rounded-lg object-cover" />
                 <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{pick(course.title, locale)}</span><span className="text-xs text-muted-foreground">{t("studentsCount", { count: formatNumber(students, locale) })}</span></span>
-                <span className="font-bold text-primary">{formatCurrency(revenue30, locale)}</span>
+                <span className="shrink-0 font-bold text-primary">{formatCurrency(revenue30, locale)}</span>
               </li>
             ))}
           </ul>

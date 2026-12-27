@@ -71,6 +71,24 @@ export async function loginViaUi(page: Page, role: "Student" | "Instructor" | "A
 /** Pages with no horizontal overflow at the given width (document-level check). */
 export const horizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
+/** What sticks out of the viewport (and is not clipped by a scrolling ancestor), so a failure message says WHICH element is too wide. */
+export const overflowCulprits = (page: Page) => page.evaluate(() => {
+  const vw = window.innerWidth;
+  const clipped = (el: Element) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") return true; return false; };
+  return [...document.querySelectorAll("body *")]
+    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    .filter((x) => x.r.width > 0 && x.r.right > vw + 0.5 && getComputedStyle(x.el).position !== "fixed" && !clipped(x.el))
+    .slice(0, 4)
+    .map((x) => `+${Math.round(x.r.right - vw)}px <${x.el.tagName.toLowerCase()} class="${String((x.el as HTMLElement).className?.toString?.() ?? "").slice(0, 70)}"> "${(x.el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40)}"`);
+});
+
+/** No horizontal scrolling at this width. On failure the message lists the elements that are too wide. */
+export async function expectNoHorizontalOverflow(page: Page, label: string) {
+  const over = await horizontalOverflow(page);
+  const who = over > 1 ? (await overflowCulprits(page)).join(" | ") : "";
+  expect(over, `${label} overflows horizontally by ${over}px${who ? `: ${who}` : ""}`).toBeLessThanOrEqual(1);
+}
+
 /** Switches the signed-in user while keeping the same browser storage (mock: and therefore the same mock database). */
 export async function switchTo(page: Page, role: Role) {
   if (!page.url().startsWith("http")) await page.goto("/en"); // localStorage needs a real origin
