@@ -4,7 +4,7 @@
   "private": true,
   "description": "KnowledgeWave: a bilingual (English/Arabic) e-learning platform with student, instructor and admin areas. Next.js 16, TypeScript; runs on an in-browser mock or a real Express API.",
   "repository": { "type": "git", "url": "git+https://github.com/ahmed96-sudo/KnowledgeWave.git" },
-  "keywords": ["nextjs", "react", "typescript", "e-learning", "i18n", "rtl", "tailwindcss", "playwright", "tanstack-query"],
+  "keywords": ["nextjs", "react", "typescript", "tailwindcss", "e-learning", "lms", "i18n", "rtl", "arabic", "zustand", "tanstack-query", "playwright", "vitest", "portfolio", "frontend", "admin-dashboard"],
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -4,7 +4,7 @@
 
 A bilingual (English / Arabic) e-learning platform: a public course catalog, a full learning experience with a video player, quizzes, XP and certificates, and complete instructor and admin consoles. Built as a portfolio project to show production-style front-end engineering.
 
-> **Status:** the front end runs in two modes, switched by one environment variable: **mock** (a realistic in-browser backend, no server needed; the default, ideal for demos) and **http** (the real Express + PostgreSQL API in `../KnowledgeWaveBackend`: cookie sessions, server-graded quizzes, idempotent checkout, video uploads, audited admin). See [Running it](#running-it-mock-or-real-backend).
+> **Two modes, one env variable.** `mock` (default): a realistic in-browser backend, no server needed, ideal for demos. `http`: the real Express + PostgreSQL API in [KnowledgeWaveBackend](https://github.com/ahmed96-sudo/KnowledgeWaveBackend) (cookie sessions, server-graded quizzes, idempotent checkout, video uploads, audited admin). See [Running it](#running-it-mock-or-real-backend).
 
 ## What it does
 
@@ -80,7 +80,7 @@ Copy `.env.example` to `.env`. `NEXT_PUBLIC_API_MODE` is read when the app start
 | Mode | `.env` | Needs |
 | --- | --- | --- |
 | `mock` (default) | `NEXT_PUBLIC_API_MODE=mock` | nothing |
-| `http` | `NEXT_PUBLIC_API_MODE=http`, `API_ORIGIN=http://localhost:4000`, `NEXT_PUBLIC_UPLOAD_ORIGIN=http://localhost:4000` | the backend running and seeded (`../KnowledgeWaveBackend`: `docker compose up -d`, `npm run seed`, `npm run dev`) |
+| `http` | `NEXT_PUBLIC_API_MODE=http`, `API_ORIGIN=http://localhost:4000`, `NEXT_PUBLIC_UPLOAD_ORIGIN=http://localhost:4000` | the [backend](https://github.com/ahmed96-sudo/KnowledgeWaveBackend) cloned next to this repo (`../KnowledgeWaveBackend`), running and seeded (`docker compose up -d`, `npm run seed`, `npm run dev`) |
 
 In http mode run the app on **port 3000** (the backend's `CORS_ORIGIN`). The browser only talks to the Next origin: `/api/*` is rewritten to `API_ORIGIN`, except video uploads, which go straight to `NEXT_PUBLIC_UPLOAD_ORIGIN` because Next's rewrite refuses request bodies over 10 MB. Set `NEXT_PUBLIC_DEMO_ACCOUNTS=true` to keep the one-click demo logins (they only exist after the backend's `npm run seed`).
 
@@ -124,7 +124,7 @@ Everything is explained in [`docs/`](docs/README.md): architecture, the data lay
 
 ## Backend integration
 
-The front end talks to a separate Express + PostgreSQL API (`../KnowledgeWaveBackend`). The documents behind it:
+The front end talks to a separate Express + PostgreSQL API, [KnowledgeWaveBackend](https://github.com/ahmed96-sudo/KnowledgeWaveBackend). The documents behind it:
 
 - [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md): the HTTP contract (data model, every endpoint, business rules, auth and audit semantics). The API base path is `/api`.
 - [`docs/MANUAL_TEST_CHECKLIST.md`](docs/MANUAL_TEST_CHECKLIST.md): what to click through by hand against the real backend (email, expiry, layout with real data, Arabic).
